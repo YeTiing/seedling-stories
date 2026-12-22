@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>小种子剪纸绘本馆 · 零说教儿童价值观互动故事</title>
+<style>
+  :root {
+    --bg: #261b14; --paper: #fbf4e4; --card: #fffaf0; --ink: #322014;
+    --muted: #6f533c; --accent: #d85738; --gold: #e6a82e;
+    --ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--paper); font-family: var(--ui);
+    background: radial-gradient(circle at 50% 0%, #442f22, #1d140f 70%);
+    padding: 34px 20px 60px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 30px; }
+  .eyebrow {
+    display: inline-block; background: rgba(251,244,228,.12); border: 1.5px solid rgba(251,244,228,.28);
+    color: #ffe39e; padding: 5px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; margin-bottom: 12px;
+  }
+  h1 { margin: 0 0 10px; font-size: clamp(28px, 4.2vw, 44px); font-weight: 900; color: #fff7e6; letter-spacing: 1px; }
+  .sub { max-width: 680px; margin: 0 auto 18px; color: #e2cfb6; font-size: clamp(14px, 1.5vw, 17px); line-height: 1.65; }
+
+  .toolbar { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .stars-pill {
+    background: rgba(255, 224, 130, .16); border: 2px solid #e6a82e; color: #ffe39e;
+    padding: 7px 18px; border-radius: 999px; font-weight: 800; font-size: 15px;
+  }
+  .parent-toggle {
+    background: rgba(251,244,228,.12); color: #f6e7cf; border: 1.5px solid rgba(251,244,228,.3);
+    padding: 7px 16px; border-radius: 999px; cursor: pointer; font: 700 14px/1.2 var(--ui);
+  }
+  .parent-toggle.on { background: #ffe49c; color: #322014; border-color: #c27816; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 22px; margin-top: 26px;
+  }
+  .book {
+    position: relative; display: flex; flex-direction: column;
+    background: var(--paper); color: var(--ink);
+    border: 3.5px solid #a87544; border-radius: 22px; overflow: hidden;
+    text-decoration: none;
+    box-shadow: 0 16px 36px rgba(0,0,0,.42);
+    transition: transform .18s, box-shadow .18s;
+  }
+  .book:hover { transform: translateY(-6px); box-shadow: 0 24px 48px rgba(0,0,0,.55); }
+  .cover { height: 184px; position: relative; overflow: hidden; border-bottom: 3px solid #d9c39e; }
+  .cover svg { width: 100%; height: 100%; display: block; }
+  .done-star {
+    position: absolute; top: 10px; right: 10px;
+    background: #fff8dc; border: 2px solid #d48c19; color: #9c5b00;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900;
+    box-shadow: 0 4px 10px rgba(0,0,0,.25); display: none;
+  }
+  .book.done .done-star { display: inline-flex; align-items: center; gap: 4px; }
+
+  .meta { padding: 16px 18px 20px; display: flex; flex-direction: column; flex: 1; }
+  .book-num { font-size: 12px; font-weight: 800; color: #9b6a3b; text-transform: uppercase; letter-spacing: .5px; }
+  .book h2 { margin: 4px 0 8px; font-size: 21px; font-weight: 900; color: #2f1d12; }
+  .book p { margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: var(--muted); flex: 1; }
+  .mech-chip {
+    display: inline-block; align-self: flex-start;
+    background: #f2e4c7; border: 1.5px solid #c9a675; color: #6e451e;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  }
+  .parent-tag {
+    display: none; margin-top: 10px; padding: 8px 10px; border-radius: 10px;
+    background: #fff4da; border: 1.5px dashed #cf9c4e; font-size: 12.5px; color: #694518; line-height: 1.45;
+  }
+  body.show-parent .parent-tag { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">✂️ 剪纸定格互动绘本系列 · 6 个独立玩法</div>
+    <h1>🌱 小种子互动故事馆</h1>
+    <p class="sub">没有说教，没有标准答案。把小朋友放进好玩的故事现场，让他们亲手试一试、看一看、听一听，在自己的选择与发现里自然懂得成长的道理。</p>
+    <div class="toolbar">
+      <div class="stars-pill" id="starsPill">⭐ 已收集故事星星：0 / 6</div>
+      <button class="parent-toggle" id="parentBtn">👨‍👩‍👧 显示家长导读标签</button>
+    </div>
+  </header>
+
+  <main class="grid" id="grid">
+    <!-- 1. Moon Pot (Upgraded to Collector's Multi-Layer Baked Edition!) -->
+    <a class="book" data-id="moon-pot" href="../moon-pot/ch01/">
+      <div class="cover">
+        <svg viewBox="0 0 400 200">
+          <rect width="400" height="200" fill="#2d2647"/>
+          <circle cx="320" cy="48" r="28" fill="#ffe484"/>
+          <rect x="0" y="142" width="400" height="58" fill="#7c5438"/>
+          <!-- Broken moon pot -->
+          <path d="M168 152 L176 112 L205 124 L224 110 L232 152 Z" fill="#4f8cc9" stroke="#d8ecff" stroke-width="2.5"/>
+          <path d="M185 118 L200 138 L215 115" fill="none" stroke="#ffe484" stroke-width="3"/>
+          <!-- Little Hedgehog -->
+          <ellipse cx="118" cy="138" rx="34" ry="26" fill="#6b442b"/>
+          <ellipse cx="136" cy="144" rx="22" ry="18" fill="#e6c39c"/>
+          <circle cx="145" cy="140" r="3.5" fill="#2b180d"/>
+          <circle cx="157" cy="146" r="4" fill="#2b180d"/>
+          <!-- Orange cat peeking -->
+          <circle cx="290" cy="134" r="22" fill="#e88b3c"/>
+          <polygon points="274,120 278,100 289,115" fill="#e88b3c"/>
+          <polygon points="306,120 302,100 291,115" fill="#e88b3c"/>
+          <circle cx="283" cy="132" r="3" fill="#2b180d"/>
+          <circle cx="297" cy="132" r="3" fill="#2b180d"/>
+        </svg>
+        <span class="done-star">⭐ 已通关</span>
+      </div>
+      <div class="meta">
+        <div class="book-num">Story 01</div>
+        <h2>碎掉的月亮花盆</h2>
+        <p>外婆最宝贝的花盆被小刺猬不小心撞碎了！脚步声越来越近，要偷藏、推给小猫，还是深呼吸说出真相？</p>
+        <span class="mech-chip">⏳ 脚步倒计时 + 蝴蝶效应 + 时光倒流</span>
+        <div class="parent-tag"><b>家长导读（诚实与担当）：</b>体验掩盖错误带来的滚雪球压力，对比坦白后共同修补的轻松感。</div>
+      </div>
+    </a>
+
+    <!-- 2. Twin Mirrors -->
+    <a class="book" data-id="twin-mirrors" href="stories/twin-mirrors.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200">
+          <rect width="200" height="200" fill="#253459"/>
+          <rect x="200" width="200" height="200" fill="#f09c5a"/>
+          <line x1="200" y1="0" x2="200" y2="200" stroke="#fff6d6" stroke-width="4" stroke-dasharray="8 6"/>
+          <path d="M40 165 Q200 105 360 165" fill="none" stroke="#8a5834" stroke-width="14"/>
+          <!-- Owl left -->
+          <ellipse cx="100" cy="126" rx="28" ry="34" fill="#7c6352"/>
+          <circle cx="90" cy="116" r="9" fill="#fff7dc"/><circle cx="90" cy="116" r="4" fill="#22160f"/>
+          <circle cx="110" cy="116" r="9" fill="#fff7dc"/><circle cx="110" cy="116" r="4" fill="#22160f"/>
+          <!-- Lantern center -->
+          <circle cx="200" cy="96" r="18" fill="#ffe169" stroke="#c96b18" stroke-width="3"/>
+          <!-- Squirrel right -->
+          <circle cx="298" cy="128" r="22" fill="#c96432"/>
+          <path d="M318 140 Q360 100 330 78 Q304 82 312 120" fill="#d97742"/>
+          <circle cx="290" cy="124" r="3.5" fill="#2b180d"/>
+        </svg>
+        <span class="done-star">⭐ 已通关</span>
+      </div>
+      <div class="meta">
+        <div class="book-num">Story 02</div>
+        <h2>两面镜子的小镇</h2>
+        <p>桥上的大灯笼不见了！猫头鹰说亲眼看见松鼠在偷灯笼，真是这样吗？点一下魔法镜子，换双眼睛再看一遍！</p>
+        <span class="mech-chip">🪞 一键切换双视角 + 发现盲区真相</span>
+        <div class="parent-tag"><b>家长导读（换位思考与破除偏见）：</b>同一幕画面切换视角后完全反转，让孩子亲眼理解「眼见未必是全貌」。</div>
+      </div>
+    </a>
+
+    <!-- 3. Candy Tree -->
+    <a class="book" data-id="candy-tree" href="stories/candy-tree.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200">
+          <rect width="400" height="200" fill="#bce6df"/>
+          <ellipse cx="200" cy="195" rx="230" ry="50" fill="#77b863"/>
+          <rect x="184" y="96" width="32" height="72" rx="6" fill="#8b5a34"/>
+          <circle cx="200" cy="76" r="56" fill="#4f9e5a"/>
+          <circle cx="162" cy="86" r="36" fill="#5fb368"/>
+          <circle cx="238" cy="86" r="36" fill="#5fb368"/>
+          <!-- Glowing Candies -->
+          <circle cx="172" cy="78" r="11" fill="#ff6b8b" stroke="#fff" stroke-width="2"/>
+          <circle cx="200" cy="54" r="12" fill="#ffd447" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="228" cy="82" r="11" fill="#56ccf2" stroke="#fff" stroke-width="2"/>
+          <!-- Little Bear -->
+          <circle cx="110" cy="145" r="22" fill="#a86d42"/>
+          <circle cx="94" cy="128" r="8" fill="#a86d42"/><circle cx="126" cy="128" r="8" fill="#a86d42"/>
+          <circle cx="104" cy="142" r="3" fill="#2b180d"/><circle cx="116" cy="142" r="3" fill="#2b180d"/>
+        </svg>
+        <span class="done-star">⭐ 已通关</span>
+      </div>
+      <div class="meta">
+        <div class="book-num">Story 03</div>
+        <h2>最后一颗糖果树</h2>
+        <p>森林里长出神奇糖果树！小熊负责守护 4 天：今天摘几颗？全摘光还是留一颗树顶「种子糖」到明天？</p>
+        <span class="mech-chip">🍬 4 天采摘养成 + 真实生态翻倍</span>
+        <div class="parent-tag"><b>家长导读（延迟满足与公共资源）：</b>摘光会枯萎、留种会翻倍开花，用直接可见的生长结果体会分享与节制。</div>
+      </div>
+    </a>
+
+    <!-- 4. Penguin Wings -->
+    <a class="book" data-id="penguin-wings" href="stories/penguin-wings.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200">
+          <rect width="400" height="115" fill="#7fc8f8"/>
+          <rect y="115" width="400" height="85" fill="#2d7dd2"/>
+          <path d="M0 115 Q120 90 210 120 L210 140 L0 140 Z" fill="#eff8ff"/>
+          <!-- Cloud -->
+          <ellipse cx="95" cy="48" rx="34" ry="18" fill="#ffffff"/>
+          <ellipse cx="122" cy="52" rx="24" ry="14" fill="#ffffff"/>
+          <!-- Little Penguin sliding -->
+          <g transform="translate(175 112) rotate(-18)">
+            <ellipse cx="0" cy="0" rx="28" ry="18" fill="#25324a"/>
+            <ellipse cx="2" cy="4" rx="20" ry="11" fill="#ffffff"/>
+            <polygon points="24,-4 38,0 24,5" fill="#ff9f1c"/>
+            <circle cx="16" cy="-5" r="3" fill="#fff"/><circle cx="17" cy="-5" r="1.5" fill="#111"/>
+          </g>
+          <!-- Rainbow parcel -->
+          <rect x="275" y="70" width="32" height="26" rx="4" fill="#ffbe0b" stroke="#9e5b00" stroke-width="2"/>
+          <line x1="291" y1="70" x2="291" y2="96" stroke="#d93829" stroke-width="4"/>
+        </svg>
+        <span class="done-star">⭐ 已通关</span>
+      </div>
+      <div class="meta">
+        <div class="book-num">Story 04</div>
+        <h2>不会飞的羽毛</h2>
+        <p>彩虹快递大赛开跑！小企鹅翅膀太短飞不上云端，硬学老鹰只会摔进棉花云——快在地图里发现只属于你的路线！</p>
+        <span class="mech-chip">🐧 场景探索 + 解锁滑冰与潜水绝技</span>
+        <div class="parent-tag"><b>家长导读（接纳不同与发现优势）：</b>不必强行复制别人，找到自己的天赋赛道一样能成为英雄。</div>
+      </div>
+    </a>
+
+    <!-- 5. Say-No Cape -->
+    <a class="book" data-id="say-no-cape" href="stories/say-no-cape.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200">
+          <rect width="400" height="200" fill="#fce4b8"/>
+          <rect y="148" width="400" height="52" fill="#8cc46e"/>
+          <!-- Glowing Red Cape on Little Sheep -->
+          <path d="M168 110 Q112 126 104 162 L176 154 Z" fill="#df4b38"/>
+          <circle cx="190" cy="126" r="24" fill="#fffaf2"/>
+          <circle cx="174" cy="114" r="14" fill="#fffaf2"/><circle cx="204" cy="114" r="14" fill="#fffaf2"/>
+          <circle cx="198" cy="122" r="14" fill="#f3d2b3"/>
+          <circle cx="203" cy="120" r="2.8" fill="#2b180d"/>
+          <!-- Heart meter -->
+          <path d="M298 62 C298 48 278 48 278 62 C278 76 298 88 298 88 C298 88 318 76 318 62 C318 48 298 48 298 62 Z" fill="#ff5c77" stroke="#fff" stroke-width="3"/>
+        </svg>
+        <span class="done-star">⭐ 已通关</span>
+      </div>
+      <div class="meta">
+        <div class="book-num">Story 05</div>
+        <h2>说「不」的小斗篷</h2>
+        <p>「如果你是我最好的朋友，就把新画笔送给我！」面对步步紧逼的要求，看看小绵羊的绒毛爱心会怎么变化？</p>
+        <span class="mech-chip">❤️ 心情爱心条 + 边界小斗篷</span>
+        <div class="parent-tag"><b>家长导读（友谊边界与拒绝讨好）：</b>帮助孩子区分互相尊重的真朋友与一味索取的道德绑架。</div>
+      </div>
+    </a>
+
+    <!-- 6. Sound Collector -->
+    <a class="book" data-id="sound-collector" href="stories/sound-collector.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200">
+          <rect width="400" height="200" fill="#f7d9aa"/>
+          <rect y="144" width="400" height="56" fill="#c79563"/>
+          <!-- Market bunting -->
+          <path d="M0 32 Q200 66 400 32" fill="none" stroke="#804b27" stroke-width="3"/>
+          <polygon points="70,40 94,44 80,66" fill="#e65c42"/>
+          <polygon points="188,50 212,50 200,74" fill="#3da5a3"/>
+          <polygon points="306,44 330,40 320,66" fill="#f0b429"/>
+          <!-- Cute Snail with map -->
+          <ellipse cx="195" cy="148" rx="34" ry="12" fill="#e9c89b"/>
+          <circle cx="182" cy="130" r="24" fill="#c97a40" stroke="#7d441b" stroke-width="3"/>
+          <circle cx="182" cy="130" r="12" fill="none" stroke="#fbe6c2" stroke-width="3"/>
+          <line x1="216" y1="142" x2="224" y2="126" stroke="#a67c52" stroke-width="3"/>
+          <circle cx="224" cy="124" r="4" fill="#2b180d"/>
+          <!-- Music/Quiet waves -->
+          <text x="248" y="128" font-size="24" fill="#2b8a88">🗺️✨</text>
+        </svg>
+        <span class="done-star">⭐ 已通关</span>
+      </div>
+      <div class="meta">
+        <div class="book-num">Story 06</div>
+        <h2>声音收藏家</h2>
+        <p>集市里吵翻了天，害羞的小蜗牛手里藏着寻宝图，说话又轻又慢。忍住不催它，帮它把周围变安静试试看！</p>
+        <span class="mech-chip">🤫 降噪互动 + 耐心倾听解锁藏宝图</span>
+        <div class="parent-tag"><b>家长导读（专注倾听与尊重慢节奏）：</b>用「催促就会缩壳、安静才会显现线索」的机制，自然练习不打断别人。</div>
+      </div>
+    </a>
+  </main>
+</div>
+
+<script>
+const STORAGE_KEY = 'values_garden_progress_v1';
+let prog = {};
+try { prog = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
+let count = 0;
+document.querySelectorAll('.book').forEach(el => {
+  const id = el.dataset.id;
+  if (prog[id]?.done) {
+    el.classList.add('done');
+    count++;
+  }
+});
+document.getElementById('starsPill').textContent = `⭐ 已收集故事星星：${count} / 6`;
+
+const pBtn = document.getElementById('parentBtn');
+pBtn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('show-parent');
+  pBtn.classList.toggle('on', on);
+  pBtn.textContent = on ? '👨‍👩‍👧 隐藏家长导读标签' : '👨‍👩‍👧 显示家长导读标签';
+});
+</script>
+</body>
+</html>

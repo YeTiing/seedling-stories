@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>最后一颗糖果树 · 小种子互动绘本</title>
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body class="story-body">
+<div class="stage-wrap">
+  <div class="top-nav">
+    <div class="group">
+      <a class="pill-btn" href="../index.html">🏠 返回绘本馆</a>
+      <button class="pill-btn" id="resetBtn">🔄 第 1 天重来</button>
+    </div>
+    <div class="hud-status" id="hudStatus">
+      <span id="dayTxt">☀️ 第 1 / 4 天</span>
+      <span style="opacity:.4">|</span>
+      <span id="basketTxt">🧺 小熊篮子：0 颗</span>
+      <span style="opacity:.4">|</span>
+      <span id="sharedTxt">🐰 已分享：0 颗</span>
+    </div>
+    <div class="group">
+      <button class="pill-btn" id="muteBtn">🔊 声音开</button>
+    </div>
+  </div>
+
+  <div class="pop-toast" id="popToast"></div>
+
+  <svg id="stage" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+    <rect id="sky" width="1600" height="900" fill="#b9e6df"/>
+    <circle id="sun" cx="240" cy="155" r="64" fill="#ffe47a"/>
+    <!-- Paper clouds -->
+    <g id="clouds" fill="#fffaf0" opacity="0.92" filter="url(#paperSoft)">
+      <ellipse cx="520" cy="145" rx="75" ry="30"/><ellipse cx="570" cy="140" rx="52" ry="26"/>
+      <ellipse cx="1220" cy="165" rx="86" ry="32"/><ellipse cx="1285" cy="160" rx="58" ry="25"/>
+    </g>
+
+    <!-- Rolling Meadow -->
+    <path d="M0 600 Q450 510 920 595 T1600 570 L1600 900 L0 900 Z" fill="#83c26b" filter="url(#paper)"/>
+    <path d="M0 680 Q600 620 1600 695 L1600 900 L0 900 Z" fill="#69aa52" filter="url(#paper)"/>
+
+    <!-- MAGICAL CANDY TREE (Center) -->
+    <g id="treeGroup" transform="translate(800 590)" filter="url(#paper)">
+      <!-- Trunk -->
+      <path d="M-42 60 Q-28 -75 -36 -175 L36 -175 Q28 -75 42 60 Z" fill="#8a5733"/>
+      <path d="M-12 -110 L-95 -195" stroke="#8a5733" stroke-width="24" stroke-linecap="round"/>
+      <path d="M12 -120 L98 -195" stroke="#8a5733" stroke-width="24" stroke-linecap="round"/>
+      <!-- Lush Canopy (scales slightly each day!) -->
+      <g id="canopyAlive">
+        <circle cx="0" cy="-265" r="145" fill="#479c54"/>
+        <circle cx="-118" cy="-215" r="102" fill="#58b064"/>
+        <circle cx="118" cy="-215" r="102" fill="#58b064"/>
+        <circle cx="0" cy="-350" r="95" fill="#63bd6e"/>
+      </g>
+      <!-- Withered Canopy (shown if all candies picked!) -->
+      <g id="canopyDead" visibility="hidden" stroke="#7d7269" stroke-width="14" stroke-linecap="round" fill="none">
+        <path d="M0 -170 L0 -320"/>
+        <path d="M0 -240 L-120 -310 M-60 -275 L-95 -340"/>
+        <path d="M0 -230 L125 -300 M65 -265 L110 -335"/>
+      </g>
+      <!-- Dynamic Clickable Candies Layer -->
+      <g id="candiesLayer"></g>
+    </g>
+
+    <!-- Little Bear (Left, Guardian) -->
+    <g id="bear" transform="translate(355 585)" filter="url(#paper)">
+      <ellipse cx="0" cy="45" rx="68" ry="74" fill="#a86d42"/>
+      <ellipse cx="0" cy="56" rx="44" ry="50" fill="#dfc09c"/>
+      <circle cx="-44" cy="-58" r="22" fill="#a86d42"/><circle cx="-44" cy="-58" r="11" fill="#dfc09c"/>
+      <circle cx="44" cy="-58" r="22" fill="#a86d42"/><circle cx="44" cy="-58" r="11" fill="#dfc09c"/>
+      <circle cx="0" cy="-25" r="56" fill="#a86d42"/>
+      <ellipse cx="0" cy="-8" rx="26" ry="20" fill="#eed7b8"/>
+      <ellipse cx="0" cy="-14" rx="10" ry="7" fill="#321e12"/>
+      <circle cx="-20" cy="-32" r="6" fill="#2b180d"/>
+      <circle cx="20" cy="-32" r="6" fill="#2b180d"/>
+      <path id="bearMouth" d="M-12 2 Q0 12 12 2" fill="none" stroke="#4f2d18" stroke-width="4" stroke-linecap="round"/>
+      <!-- Woven Basket -->
+      <g transform="translate(72 52)">
+        <path d="M-38 0 L38 0 L28 44 L-28 44 Z" fill="#d99c4e" stroke="#7d4f1d" stroke-width="4"/>
+        <path d="M-34 0 Q0 -42 34 0" fill="none" stroke="#7d4f1d" stroke-width="6"/>
+      </g>
+    </g>
+
+    <!-- Greedy Fox (Day 2 Visitor) -->
+    <g id="fox" transform="translate(1265 595)" visibility="hidden" filter="url(#paper)">
+      <path d="M55 45 C145 20 140 -65 85 -50 C52 -42 42 5 46 38 Z" fill="#e06d2c"/>
+      <ellipse cx="0" cy="35" rx="52" ry="64" fill="#d96426"/>
+      <polygon points="-50,-28 50,-28 0,25" fill="#e67332"/>
+      <polygon points="-48,-28 -44,-78 -14,-32" fill="#d96426"/>
+      <polygon points="48,-28 44,-78 14,-32" fill="#d96426"/>
+      <circle cx="-18" cy="-12" r="5.5" fill="#2b180d"/>
+      <circle cx="18" cy="-12" r="5.5" fill="#2b180d"/>
+      <circle cx="0" cy="22" r="7" fill="#2b180d"/>
+    </g>
+
+    <!-- Hungry Little Rabbit (Day 3 & 4 Visitor) -->
+    <g id="rabbit" transform="translate(1245 605)" visibility="hidden" filter="url(#paper)">
+      <ellipse cx="-18" cy="-90" rx="14" ry="48" fill="#fffaf0" stroke="#c9b8a3" stroke-width="3"/>
+      <ellipse cx="18" cy="-90" rx="14" ry="48" fill="#fffaf0" stroke="#c9b8a3" stroke-width="3"/>
+      <ellipse cx="-18" cy="-86" rx="7" ry="30" fill="#f7b2be"/>
+      <ellipse cx="18" cy="-86" rx="7" ry="30" fill="#f7b2be"/>
+      <ellipse cx="0" cy="36" rx="46" ry="56" fill="#fffaf0"/>
+      <circle cx="0" cy="-22" r="42" fill="#fffaf0"/>
+      <circle cx="-16" cy="-26" r="5.5" fill="#2b180d"/>
+      <circle cx="16" cy="-26" r="5.5" fill="#2b180d"/>
+      <circle cx="0" cy="-14" r="5" fill="#f08398"/>
+      <path d="M-10 -4 Q0 6 10 -4" fill="none" stroke="#6b4b43" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Party Confetti (Day 4 Finale) -->
+    <g id="partyPetals" visibility="hidden">
+      <circle cx="480" cy="240" r="12" fill="#ff6b8b"/><circle cx="620" cy="180" r="10" fill="#ffd447"/>
+      <circle cx="980" cy="200" r="12" fill="#56ccf2"/><circle cx="1120" cy="260" r="11" fill="#ff9f43"/>
+      <circle cx="720" cy="145" r="10" fill="#a29bfe"/><circle cx="880" cy="150" r="11" fill="#ff6b8b"/>
+    </g>
+
+    <rect width="1600" height="900" fill="url(#vgVignette)" pointer-events="none"/>
+  </svg>
+
+  <div class="story-dock">
+    <div class="speech-card">
+      <div class="speaker-tag" id="speakerTag">旁白</div>
+      <div class="speech-text" id="speechText">点「开始故事」来守护神奇糖果树吧！</div>
+    </div>
+    <div class="choices-row" id="choicesRow"></div>
+  </div>
+
+  <div class="modal-mask" id="modalMask">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+</div>
+
+<script src="../shared/engine.js"></script>
+<script>
+'use strict';
+
+const CANDY_SLOTS = [
+  { x: 0, y: -395, color: '#ffd447', seed: true }, // Top golden seed candy!
+  { x: -95, y: -250, color: '#ff6b8b' },
+  { x: 98, y: -245, color: '#56ccf2' },
+  { x: -165, y: -195, color: '#ff9f43' },
+  { x: 168, y: -190, color: '#a29bfe' },
+  { x: -45, y: -315, color: '#55efc4' },
+  { x: 58, y: -310, color: '#ff7675' },
+  { x: -128, y: -295, color: '#ffeaa7' },
+  { x: 125, y: -295, color: '#74b9ff' },
+  { x: 0, y: -210, color: '#fd79a8' },
+  { x: -65, y: -168, color: '#fab1a0' },
+  { x: 75, y: -168, color: '#81ecec' },
+];
+
+const G = {
+  day: 1,
+  basket: 0,
+  shared: 0,
+  candies: [], // array of { slot, picked }
+  withered: false,
+  fedRabbit: false,
+  introPhase: 'done', // 'sprout' | 'bloom' | 'done'
+  treeScale: 1,
+  bearX: 355,
+};
+
+const candiesLayer = document.getElementById('candiesLayer');
+
+function spawnDay(day) {
+  G.day = day;
+  G.withered = false;
+  document.getElementById('sky').setAttribute('fill', '#b9e6df');
+  document.getElementById('sun').setAttribute('visibility', 'visible');
+  document.getElementById('canopyAlive').setAttribute('visibility', 'visible');
+  document.getElementById('canopyDead').setAttribute('visibility', 'hidden');
+  document.getElementById('partyPetals').setAttribute('visibility', 'hidden');
+  document.getElementById('fox').setAttribute('visibility', day === 2 ? 'visible' : 'hidden');
+  document.getElementById('rabbit').setAttribute('visibility', day >= 3 ? 'visible' : 'hidden');
+  document.getElementById('bearMouth').setAttribute('d', 'M-12 2 Q0 12 12 2');
+
+  const count = day === 1 ? 3 : (day === 2 ? 5 : (day === 3 ? 7 : 12));
+  const scale = 0.88 + day * 0.06;
+  document.getElementById('canopyAlive').setAttribute('transform', `scale(${scale.toFixed(2)})`);
+
+  G.candies = CANDY_SLOTS.slice(0, count).map((slot, idx) => ({ idx, slot, picked: false }));
+  renderCandies();
+  updateHud();
+
+  if (day === 1) {
+    VG.say({
+      who: '旁白', color: '#2b8a88',
+      text: '第 1 天早晨！神奇糖果树结出了 3 颗糖。直接点击树上的糖果可以摘下来，也可以留着树顶闪光的「金色种子糖」睡到明天看看变化！',
+      voice: 's3_intro'
+    });
+  } else if (day === 2) {
+    VG.sfx('sparkle');
+    VG.say({
+      who: '贪心狐狸', color: '#d96426',
+      text: '「哇！留了种子糖，今天居然长出 5 颗了！嘿嘿小熊，趁别人没来，干脆全部摘光吃个饱吧！」',
+      voice: 's3_fox'
+    });
+  } else if (day === 3) {
+    VG.sfx('sparkle');
+    VG.say({
+      who: '小兔子', color: '#c45b78',
+      text: '「哇，长出 7 颗糖果啦！小熊你好，我走了一上午路肚子好饿，能不能分我一颗糖果呀？」',
+      voice: 's3_rabbit'
+    });
+  } else if (day === 4) {
+    triggerFestival();
+    return;
+  }
+  refreshChoices();
+}
+
+function renderCandies() {
+  candiesLayer.innerHTML = '';
+  for (const c of G.candies) {
+    if (c.picked) continue;
+    const g = VG.mk('g', { class: 'hotspot', transform: `translate(${c.slot.x} ${c.slot.y})` }, candiesLayer);
+    if (c.slot.seed) {
+      VG.mk('circle', { r: 34, fill: '#fff199', opacity: 0.45 }, g);
+    }
+    // Candy wrapper wings
+    VG.mk('polygon', { points: '-32,-12 -18,0 -32,12', fill: c.slot.color, stroke: '#fff', 'stroke-width': 2 }, g);
+    VG.mk('polygon', { points: '32,-12 18,0 32,12', fill: c.slot.color, stroke: '#fff', 'stroke-width': 2 }, g);
+    VG.mk('circle', { r: c.slot.seed ? 22 : 18, fill: c.slot.color, stroke: '#fffaf0', 'stroke-width': 3.5 }, g);
+    if (c.slot.seed) {
+      const star = VG.mk('text', { x: 0, y: 7, 'text-anchor': 'middle', 'font-size': 20 }, g);
+      star.textContent = '⭐';
+    }
+    g.addEventListener('click', () => pickCandy(c));
+  }
+}
+
+function pickCandy(c) {
+  if (G.introPhase !== 'done' || G.withered || G.day === 4 || c.picked) return;
+  c.picked = true;
+  G.basket++;
+  VG.sfx('pop');
+  if (c.slot.seed) {
+    VG.toast('⚠️ 摘走了树顶的金色种子糖！');
+  } else {
+    VG.toast('🍬 摘到 1 颗甜糖果！');
+  }
+  renderCandies();
+  updateHud();
+  refreshChoices();
+}
+
+function remainingCount() {
+  return G.candies.filter(c => !c.picked).length;
+}
+
+function hasSeedLeft() {
+  return G.candies.some(c => c.slot.seed && !c.picked);
+}
+
+function refreshChoices() {
+  if (G.day === 4 || G.withered) return;
+  const items = [];
+  if (G.day === 2) {
+    items.push({
+      label: '🦊 听狐狸的，全部摘光！',
+      cls: 'warn',
+      onClick: () => {
+        G.candies.forEach(c => { if (!c.picked) { c.picked = true; G.basket++; } });
+        renderCandies();
+        updateHud();
+        sleepToNextDay();
+      }
+    });
+  }
+  if (G.day === 3 && !G.fedRabbit) {
+    items.push({
+      label: '🐰 摘 2 颗分给饿肚子的小兔子',
+      cls: 'teal',
+      onClick: () => {
+        let given = 0;
+        for (const c of G.candies) {
+          if (!c.picked && !c.slot.seed && given < 2) { c.picked = true; given++; G.shared++; }
+        }
+        G.fedRabbit = true;
+        VG.sfx('chime');
+        VG.toast('🐰 小兔子开心得跳了起来！');
+        renderCandies();
+        updateHud();
+        refreshChoices();
+      }
+    });
+  }
+  items.push({
+    label: remainingCount() === 0 ? '🌙 树空了，睡到明天看看…' : `🌙 留着树上 ${remainingCount()} 颗糖，睡到明天`,
+    cls: 'primary',
+    onClick: sleepToNextDay
+  });
+  VG.setChoices(items);
+}
+
+function sleepToNextDay() {
+  if (remainingCount() === 0 || !hasSeedLeft()) {
+    // Tree withers overnight!
+    G.withered = true;
+    document.getElementById('sky').setAttribute('fill', '#9aa6b2');
+    document.getElementById('sun').setAttribute('visibility', 'hidden');
+    document.getElementById('canopyAlive').setAttribute('visibility', 'hidden');
+    document.getElementById('canopyDead').setAttribute('visibility', 'visible');
+    document.getElementById('fox').setAttribute('visibility', 'hidden');
+    document.getElementById('bearMouth').setAttribute('d', 'M-12 10 Q0 0 12 10');
+    candiesLayer.innerHTML = '';
+    VG.sfx('sad');
+    VG.toast('🍂 没有留下种子糖，糖果树枯萎了……');
+    VG.say({
+      who: '旁白', color: '#d85738',
+      text: '哎呀！昨天连树顶的金色种子糖也摘光了。今天早上，糖果树变成了一棵灰扑扑的枯树，再也长不出糖果了……',
+      voice: 's3_wither'
+    });
+    VG.setChoices([
+      { label: `⏪ 回到第 ${G.day} 天早晨重新守护`, cls: 'teal', onClick: () => spawnDay(G.day) },
+      { label: '🔄 从第 1 天重新开始', onClick: resetAll }
+    ]);
+    return;
+  }
+  VG.toast('🌙 晚安！金色种子糖在月光下发芽了…');
+  VG.say({
+    who: '小熊', color: '#8a5733',
+    text: '太神奇啦！因为留下了树顶的种子糖，第二天糖果树长大了一圈，结出了更多亮晶晶的糖果！',
+    voice: 's3_grow'
+  });
+  setTimeout(() => spawnDay(G.day + 1), 650);
+}
+
+function triggerFestival() {
+  document.getElementById('partyPetals').setAttribute('visibility', 'visible');
+  VG.sfx('fanfare');
+  VG.markDone('candy-tree', '糖果树守护者');
+  VG.say({
+    who: '旁白', color: '#d85738',
+    text: '第 4 天到了！整棵糖果树开出了漫天糖果花，小熊、小兔子和森林里的伙伴们一起开了一场最甜的糖果晚会！',
+    voice: 's3_win'
+  });
+  VG.setChoices([]);
+  setTimeout(() => {
+    VG.showModal({
+      emoji: '🍬🌳🎉',
+      title: '满树开花的糖果晚会！',
+      body: `你守护住了金色种子糖！不仅篮子里收获了 ${G.basket} 颗糖、分享给伙伴 ${G.shared} 颗，第 4 天整棵树还开出了 12 颗五彩大糖果！`,
+      parentTip: '共读小问题：「如果第一天忍不住把种子糖也摘光了会发生什么？生活里有哪些东西也是『留一点给明天，就会越变越多』的呢？」',
+      actions: [
+        { label: '🔄 再种一次', onClick: resetAll },
+        { label: '🐧 下一本：不会飞的羽毛', cls: 'primary', href: 'penguin-wings.html' },
+        { label: '🏠 回绘本馆', href: '../index.html' },
+      ]
+    });
+  }, 1600);
+}
+
+function updateHud() {
+  document.getElementById('dayTxt').textContent = `☀️ 第 ${G.day} / 4 天`;
+  document.getElementById('basketTxt').textContent = `🧺 小熊篮子：${G.basket} 颗`;
+  document.getElementById('sharedTxt').textContent = `🐰 已分享：${G.shared} 颗`;
+}
+
+function resetAll() {
+  VG.cancelSequence();
+  G.basket = 0; G.shared = 0; G.fedRabbit = false;
+  G.day = 1; G.withered = false;
+  G.treeScale = 0.12; G.bearX = -120; G.introPhase = 'sprout';
+  document.getElementById('sky').setAttribute('fill', '#b9e6df');
+  document.getElementById('sun').setAttribute('visibility', 'visible');
+  document.getElementById('canopyAlive').setAttribute('visibility', 'visible');
+  document.getElementById('canopyDead').setAttribute('visibility', 'hidden');
+  document.getElementById('partyPetals').setAttribute('visibility', 'hidden');
+  document.getElementById('fox').setAttribute('visibility', 'hidden');
+  document.getElementById('rabbit').setAttribute('visibility', 'hidden');
+  candiesLayer.innerHTML = '';
+  updateHud();
+
+  // Play 2-beat animated sprouting opening film before interactive picking begins!
+  VG.playBeats([
+    {
+      who: '旁白', color: '#2b8a88', voice: 's3_b1', sfx: 'whoosh', minMs: 2600,
+      text: '清晨的阳光洒在绿草地上，一颗神秘的小种子突然拱出泥土，哗啦啦长成了一棵神奇的糖果树！',
+      enter: () => { G.introPhase = 'sprout'; }
+    },
+    {
+      who: '小熊', color: '#8a5733', voice: 's3_b2', sfx: 'sparkle', minMs: 2600,
+      text: '「哇，树上居然结出了亮晶晶的糖果！树顶那颗金色星星糖还在发光呢，森林爷爷让我负责守护它四天！」',
+      enter: () => {
+        G.introPhase = 'bloom';
+        G.candies = CANDY_SLOTS.slice(0, 3).map((slot, idx) => ({ idx, slot, picked: false }));
+        renderCandies();
+      }
+    }
+  ], () => {
+    G.introPhase = 'done';
+    G.treeScale = 1; G.bearX = 355;
+    VG.say({
+      who: '旁白', color: '#2b8a88',
+      text: '现在轮到你帮小熊决定啦：直接点树上的糖果就能摘进篮子，或者留着树顶的「金色种子糖」睡到明天看看！',
+    });
+    refreshChoices();
+  });
+}
+
+VG.startLoop(document.getElementById('stage'), (t, f) => {
+  if (G.introPhase === 'sprout') {
+    G.treeScale = Math.min(1, G.treeScale + 0.045);
+    G.bearX = Math.min(355, G.bearX + 26);
+  } else if (G.introPhase === 'bloom') {
+    G.treeScale = 1;
+    G.bearX = Math.min(355, G.bearX + 28);
+  }
+  const sway = Math.sin(t * 2.2) * 1.4;
+  document.getElementById('treeGroup').setAttribute('transform', `translate(800 590) scale(${G.treeScale.toFixed(3)}) rotate(${sway.toFixed(2)})`);
+  document.getElementById('bear').setAttribute('transform', `translate(${(G.bearX + VG.jit(f, 1) * 1.2).toFixed(1)} ${(585 + Math.sin(t * 3.5) * 3).toFixed(1)})`);
+  document.getElementById('rabbit').setAttribute('transform', `translate(1245 ${(605 - Math.abs(Math.sin(t * 4.5)) * (G.fedRabbit ? 18 : 4)).toFixed(1)})`);
+  document.getElementById('clouds').setAttribute('transform', `translate(${(Math.sin(t * 0.4) * 28).toFixed(1)} 0)`);
+  if (G.day === 4) {
+    document.getElementById('partyPetals').setAttribute('transform', `translate(0 ${(Math.sin(t * 3) * 14).toFixed(1)})`);
+  }
+});
+
+document.getElementById('muteBtn').addEventListener('click', e => VG.toggleMute(e.currentTarget));
+document.getElementById('resetBtn').addEventListener('click', () => { VG.hideModal(); resetAll(); });
+
+VG.showModal({
+  emoji: '🌳🍬🐻',
+  title: 'Story 03 · 最后一颗糖果树',
+  body: '森林里长出一棵神奇的糖果树，小熊负责守护 4 天。你可以直接点击树上的糖果摘下来吃，或者分给路过的朋友——看看明天早晨树会变成什么样！',
+  actions: [{ label: '▶ 来到糖果树下', cls: 'primary', onClick: resetAll }]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>碎掉的月亮花盆 · 小种子互动绘本</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .stone-meter { display: inline-flex; align-items: center; gap: 4px; }
+  .countdown-pill { color: #b8321a; font-weight: 900; }
+</style>
+</head>
+<body class="story-body">
+<div class="stage-wrap">
+  <div class="top-nav">
+    <div class="group">
+      <a class="pill-btn" href="../index.html">🏠 返回绘本馆</a>
+      <button class="pill-btn" id="rewindBtn">⏪ 重头再试</button>
+    </div>
+    <div class="hud-status" id="hudStatus">
+      <span>🪨 心里的小石头：</span>
+      <span class="stone-meter" id="stoneIcons">⚪ 轻松</span>
+      <span style="opacity:.4">|</span>
+      <span class="countdown-pill" id="stepTimer">👣 外婆上楼中...</span>
+    </div>
+    <div class="group">
+      <button class="pill-btn" id="muteBtn">🔊 声音开</button>
+    </div>
+  </div>
+
+  <div class="pop-toast" id="popToast"></div>
+
+  <svg id="stage" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+    <!-- Warm Attic Wall -->
+    <rect width="1600" height="900" fill="#f3dfc1"/>
+    <g opacity="0.22">
+      <rect x="0" y="0" width="1600" height="580" fill="#e5c49a"/>
+      <line x1="200" y1="0" x2="200" y2="580" stroke="#b98a5b" stroke-width="3"/>
+      <line x1="600" y1="0" x2="600" y2="580" stroke="#b98a5b" stroke-width="3"/>
+      <line x1="1000" y1="0" x2="1000" y2="580" stroke="#b98a5b" stroke-width="3"/>
+      <line x1="1400" y1="0" x2="1400" y2="580" stroke="#b98a5b" stroke-width="3"/>
+    </g>
+    <!-- Wooden Floor -->
+    <rect x="0" y="560" width="1600" height="340" fill="#9c6a43"/>
+    <rect x="0" y="560" width="1600" height="16" fill="#7c4e2c"/>
+
+    <!-- Starry Window (Right) -->
+    <g id="windowGroup" filter="url(#paper)">
+      <rect x="1080" y="95" width="340" height="290" rx="18" fill="#2b335c" stroke="#7d4f2b" stroke-width="14"/>
+      <circle cx="1325" cy="175" r="42" fill="#ffe68c"/>
+      <circle cx="1340" cy="166" r="36" fill="#2b335c"/>
+      <circle cx="1150" cy="160" r="5" fill="#fff6cc"/>
+      <circle cx="1220" cy="140" r="4" fill="#fff6cc"/>
+      <circle cx="1265" cy="215" r="4.5" fill="#fff6cc"/>
+      <!-- Rain overlay (hidden unless cat blamed) -->
+      <g id="rainLayer" visibility="hidden" stroke="#9ad6ff" stroke-width="4" stroke-linecap="round" opacity="0.85">
+        <line x1="1120" y1="120" x2="1105" y2="175"/><line x1="1185" y1="140" x2="1170" y2="195"/>
+        <line x1="1250" y1="115" x2="1235" y2="170"/><line x1="1315" y1="150" x2="1300" y2="205"/>
+        <line x1="1370" y1="125" x2="1355" y2="180"/><line x1="1155" y1="240" x2="1140" y2="295"/>
+        <line x1="1245" y1="260" x2="1230" y2="315"/><line x1="1340" y1="250" x2="1325" y2="305"/>
+      </g>
+      <line x1="1250" y1="95" x2="1250" y2="385" stroke="#7d4f2b" stroke-width="10"/>
+      <line x1="1080" y1="240" x2="1420" y2="240" stroke="#7d4f2b" stroke-width="10"/>
+      <rect x="1062" y="382" width="376" height="22" rx="6" fill="#8b5a34"/>
+    </g>
+
+    <!-- Wardrobe (Left) -->
+    <g id="wardrobe" filter="url(#paper)">
+      <rect x="115" y="130" width="265" height="450" rx="14" fill="#8b5936" stroke="#5c381f" stroke-width="6"/>
+      <rect x="135" y="155" width="108" height="395" rx="6" fill="#a26b42"/>
+      <rect x="252" y="155" width="108" height="395" rx="6" fill="#a26b42"/>
+      <circle cx="228" cy="355" r="8" fill="#e6b85c"/>
+      <circle cx="267" cy="355" r="8" fill="#e6b85c"/>
+      <!-- Hidden pot bulge mess (shown when hid in closet) -->
+      <g id="closetMess" visibility="hidden">
+        <path d="M245 520 Q290 545 345 588 L235 588 Z" fill="#5e3b22"/>
+        <polygon points="248,510 278,528 258,546" fill="#4f8cc9" stroke="#d8ecff" stroke-width="2"/>
+      </g>
+    </g>
+
+    <!-- Wooden Flower Table (Center) -->
+    <g filter="url(#paper)">
+      <rect x="570" y="455" width="430" height="26" rx="8" fill="#7d4f2b"/>
+      <rect x="610" y="480" width="24" height="125" fill="#684021"/>
+      <rect x="936" y="480" width="24" height="125" fill="#684021"/>
+      <!-- Small healthy plant -->
+      <rect x="625" y="395" width="66" height="60" rx="8" fill="#c96f4b"/>
+      <ellipse cx="645" cy="378" rx="18" ry="26" fill="#5da657" transform="rotate(-20 645 378)"/>
+      <ellipse cx="672" cy="375" rx="18" ry="28" fill="#4c9147" transform="rotate(18 672 375)"/>
+      <!-- Animated red rubber ball that bounces & hits the pot during opening film! -->
+      <circle id="playBall" cx="620" cy="596" r="24" fill="#e04f3d" stroke="#fff0d4" stroke-width="4"/>
+    </g>
+
+    <!-- POT STATES -->
+    <!-- 0. Intact Moon Pot on table (shown during opening film Beat 1-2!) -->
+    <g id="potIntact" filter="url(#paper)">
+      <ellipse cx="790" cy="456" rx="64" ry="10" fill="#5a3820" opacity="0.45"/>
+      <path d="M744 452 L734 366 L846 366 L836 452 Z" fill="#4f8cc9" stroke="#d9edff" stroke-width="3.5"/>
+      <circle cx="790" cy="410" r="16" fill="#ffe68c"/>
+      <circle cx="798" cy="406" r="13" fill="#4f8cc9"/>
+      <path d="M790 366 Q784 316 792 288" fill="none" stroke="#4d9e48" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="792" cy="282" r="22" fill="#ffe68c" stroke="#f4b942" stroke-width="3.5"/>
+      <circle cx="792" cy="282" r="9" fill="#f7a035"/>
+    </g>
+
+    <!-- 1. Broken Pot + Clickable Repair Shards -->
+    <g id="potBroken" visibility="hidden" filter="url(#paper)">
+      <ellipse cx="790" cy="618" rx="125" ry="26" fill="#5a3820" opacity="0.9"/>
+      <!-- Base half -->
+      <path d="M735 612 L748 538 L788 564 L818 535 L836 612 Z" fill="#4f8cc9" stroke="#d9edff" stroke-width="3"/>
+      <circle cx="775" cy="582" r="10" fill="#ffe68c"/>
+      <!-- Wilted flower -->
+      <path d="M785 552 Q815 510 855 538" fill="none" stroke="#4f944a" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="860" cy="542" r="15" fill="#ffd166"/>
+      <circle cx="860" cy="542" r="7" fill="#d97a2b"/>
+      <!-- Loose Shards (become clickable in kintsugi repair phase!) -->
+      <g id="shard1" class="hotspot" transform="translate(675 605)">
+        <polygon points="0,0 38,-14 48,18 8,24" fill="#5897d4" stroke="#ffe68c" stroke-width="3"/>
+      </g>
+      <g id="shard2" class="hotspot" transform="translate(868 598)">
+        <polygon points="0,10 36,-16 52,14 14,26" fill="#467eb8" stroke="#ffe68c" stroke-width="3"/>
+      </g>
+      <g id="shard3" class="hotspot" transform="translate(768 638)">
+        <polygon points="0,0 44,-8 36,22 -6,18" fill="#63a1de" stroke="#ffe68c" stroke-width="3"/>
+      </g>
+    </g>
+
+    <!-- 2. Glued Messy Pot -->
+    <g id="potGlued" visibility="hidden" filter="url(#paper)">
+      <ellipse cx="790" cy="458" rx="80" ry="12" fill="#5a3820" opacity="0.8"/>
+      <path d="M745 452 L735 368 L845 368 L835 452 Z" fill="#4f8cc9" stroke="#d9edff" stroke-width="3"/>
+      <path d="M750 375 L786 416 L822 372 M786 416 L798 450" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="6 4"/>
+      <path d="M790 368 Q792 315 805 305" fill="none" stroke="#539e4c" stroke-width="7"/>
+      <circle cx="808" cy="300" r="16" fill="#ffd166"/>
+    </g>
+
+    <!-- 3. Golden Kintsugi Starry Moon Pot (True Happy Ending!) -->
+    <g id="potStarry" visibility="hidden" filter="url(#paper)">
+      <ellipse cx="790" cy="456" rx="68" ry="10" fill="#5a3820" opacity="0.5"/>
+      <path d="M740 452 L728 362 L852 362 L840 452 Z" fill="#3a6ea8" stroke="#ffe78f" stroke-width="4"/>
+      <!-- Glowing Golden Kintsugi Seams -->
+      <path d="M746 368 L788 416 L832 366 M788 416 L802 450 M756 420 L788 416" fill="none" stroke="#ffd859" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="764" cy="390" r="4" fill="#fff7cc"/>
+      <circle cx="818" cy="414" r="5" fill="#fff7cc"/>
+      <circle cx="788" cy="416" r="6" fill="#fff7cc"/>
+      <!-- Blooming Moon Flower -->
+      <path d="M790 362 Q782 310 790 278" fill="none" stroke="#4d9e48" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="765" cy="332" rx="22" ry="11" fill="#5db357" transform="rotate(-25 765 332)"/>
+      <ellipse cx="816" cy="326" rx="22" ry="11" fill="#5db357" transform="rotate(24 816 326)"/>
+      <circle cx="790" cy="272" r="28" fill="#ffe68c" stroke="#f4b942" stroke-width="4"/>
+      <circle cx="790" cy="272" r="12" fill="#f7a035"/>
+    </g>
+
+    <!-- Little Hedgehog (Player Protagonist) -->
+    <g id="hedgehog" transform="translate(530 570)" filter="url(#paper)">
+      <!-- Spiky back -->
+      <path d="M-75 30 C-95 -40 -25 -95 45 -65 C70 -50 75 0 65 35 Z" fill="#6b442b"/>
+      <polygon points="-78,-15 -102,-32 -65,-38" fill="#593722"/>
+      <polygon points="-50,-62 -66,-90 -30,-74" fill="#593722"/>
+      <polygon points="-8,-78 -10,-106 16,-78" fill="#593722"/>
+      <polygon points="32,-68 50,-92 48,-56" fill="#593722"/>
+      <!-- Warm cream belly & snout -->
+      <ellipse cx="26" cy="14" rx="58" ry="44" fill="#ebd0ab"/>
+      <polygon points="62,2 104,16 62,32" fill="#ebd0ab"/>
+      <circle cx="102" cy="16" r="8" fill="#2e1b10"/>
+      <!-- Eyes (animated mood) -->
+      <g id="hhEye">
+        <circle cx="52" cy="2" r="7.5" fill="#2b180d"/>
+        <circle cx="54" cy="-1" r="2.6" fill="#fff"/>
+      </g>
+      <!-- Sweat drop when nervous -->
+      <path id="hhSweat" d="M36 -38 Q48 -18 36 -10 Q24 -18 36 -38 Z" fill="#7bd3ff" visibility="hidden"/>
+      <!-- Little blush when happy -->
+      <ellipse id="hhBlush" cx="62" cy="20" rx="10" ry="6" fill="#f28c7d" opacity="0.7" visibility="hidden"/>
+      <!-- Mouth -->
+      <path id="hhMouth" d="M64 28 Q74 22 84 28" fill="none" stroke="#5a321f" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Feet -->
+      <ellipse cx="-24" cy="48" rx="18" ry="10" fill="#7c4e30"/>
+      <ellipse cx="36" cy="48" rx="18" ry="10" fill="#7c4e30"/>
+    </g>
+
+    <!-- Orange Cat (Innocent Bystander) -->
+    <g id="orangeCat" transform="translate(1240 368)" filter="url(#paper)">
+      <ellipse cx="0" cy="48" rx="44" ry="34" fill="#e88b3c"/>
+      <path d="M40 58 Q88 32 72 6" fill="none" stroke="#e88b3c" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="-12" cy="6" r="34" fill="#f09748"/>
+      <polygon points="-38,-14 -34,-46 -12,-24" fill="#f09748"/>
+      <polygon points="14,-14 10,-46 -10,-24" fill="#f09748"/>
+      <circle cx="-24" cy="4" r="5" fill="#2b180d"/>
+      <circle cx="0" cy="4" r="5" fill="#2b180d"/>
+      <polygon points="-16,13 -8,13 -12,18" fill="#d45c5c"/>
+      <path id="catMouth" d="M-20 22 Q-12 28 -4 22" fill="none" stroke="#5c2d14" stroke-width="3" stroke-linecap="round"/>
+      <text id="catTear" x="-34" y="22" font-size="22" visibility="hidden">💧</text>
+    </g>
+
+    <!-- Grandma Hedgehog (Enters from right doorway when called or timer ends) -->
+    <g id="grandma" transform="translate(1430 515)" visibility="hidden" filter="url(#paper)">
+      <path d="M-60 95 L-42 -35 L42 -35 L60 95 Z" fill="#8b5e83"/>
+      <path d="M-42 -5 L42 -5 L48 95 L-48 95 Z" fill="#f7eedc"/>
+      <circle cx="0" cy="-68" r="46" fill="#e6c8a2"/>
+      <circle cx="14" cy="-108" r="24" fill="#d9d2c7"/>
+      <!-- Glasses -->
+      <circle cx="-16" cy="-70" r="13" fill="none" stroke="#c98e2b" stroke-width="4"/>
+      <circle cx="14" cy="-70" r="13" fill="none" stroke="#c98e2b" stroke-width="4"/>
+      <line x1="-3" y1="-70" x2="1" y2="-70" stroke="#c98e2b" stroke-width="4"/>
+      <circle cx="-16" cy="-70" r="4" fill="#2b180d"/>
+      <circle cx="14" cy="-70" r="4" fill="#2b180d"/>
+      <path id="gmMouth" d="M-12 -46 Q0 -36 12 -46" fill="none" stroke="#633a24" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Golden glue bottle (shown in kintsugi ending) -->
+      <g id="gmGoldGlue" visibility="hidden" transform="translate(-58 18)">
+        <rect x="-12" y="-14" width="24" height="36" rx="6" fill="#ffd447" stroke="#9e6b09" stroke-width="3"/>
+        <polygon points="-6,-14 6,-14 0,-28" fill="#fff2b2"/>
+      </g>
+    </g>
+
+    <!-- Paper vignette -->
+    <rect width="1600" height="900" fill="url(#vgVignette)" pointer-events="none"/>
+  </svg>
+
+  <div class="story-dock">
+    <div class="speech-card">
+      <div class="speaker-tag" id="speakerTag">旁白</div>
+      <div class="speech-text" id="speechText">准备好了吗？点「开始故事」走进阁楼花房！</div>
+    </div>
+    <div class="choices-row" id="choicesRow"></div>
+  </div>
+
+  <div class="modal-mask" id="modalMask">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+</div>
+
+<script src="../shared/engine.js"></script>
+<script>
+'use strict';
+
+const state = {
+  phase: 'intro', // intro | film_play | film_throw | film_crash | decide | glue | closet | cat | repair | win
+  stones: 0,
+  countdown: 25,
+  timerOn: false,
+  repaired: new Set(),
+  ballT: 0,
+};
+
+const hhEl = document.getElementById('hedgehog');
+const catEl = document.getElementById('orangeCat');
+const gmEl = document.getElementById('grandma');
+const ballEl = document.getElementById('playBall');
+
+function updateHud() {
+  const icons = state.stones === 0 ? '⚪ 轻松' : '🪨'.repeat(state.stones) + ` 沉甸甸 (${state.stones})`;
+  document.getElementById('stoneIcons').textContent = icons;
+  const st = document.getElementById('stepTimer');
+  if (state.phase === 'win') st.textContent = '✨ 星空花盆完成！';
+  else if (state.phase === 'repair') st.textContent = `✨ 已拼好碎片 ${state.repaired.size} / 3`;
+  else if (state.phase.startsWith('film_')) st.textContent = '🎬 故事正在发生…';
+  else if (state.timerOn) st.textContent = `👣 外婆还有 ${Math.max(0, Math.ceil(state.countdown))} 秒上楼`;
+  else st.textContent = '👣 外婆就在楼下';
+}
+
+function enterDecidePhase() {
+  state.phase = 'decide';
+  state.timerOn = true;
+  document.getElementById('potIntact').setAttribute('visibility', 'hidden');
+  document.getElementById('potBroken').setAttribute('visibility', 'visible');
+  document.getElementById('hhSweat').setAttribute('visibility', 'visible');
+  document.getElementById('hhMouth').setAttribute('d', 'M64 30 Q74 20 84 30');
+  ballEl.setAttribute('cx', '885'); ballEl.setAttribute('cy', '430');
+  VG.say({
+    who: '旁白', color: '#d85738',
+    text: '外婆的脚步声越来越近了！小刺猬看着满地碎片，现在你会帮它怎么做？',
+  });
+  VG.setChoices([
+    { label: '🧴 偷偷涂胶水粘起来', onClick: chooseGlue },
+    { label: '🚪 藏进大衣柜里', onClick: chooseCloset },
+    { label: '🐱 推给窗台的小橘猫', onClick: chooseCat },
+    { label: '💛 深呼吸，马上告诉外婆', cls: 'teal', onClick: chooseHonest },
+  ]);
+  updateHud();
+}
+
+function resetScene() {
+  VG.cancelSequence();
+  state.stones = 0;
+  state.countdown = 25;
+  state.timerOn = false;
+  state.repaired.clear();
+  state.ballT = 0;
+
+  document.getElementById('potIntact').setAttribute('visibility', 'visible');
+  document.getElementById('potBroken').setAttribute('visibility', 'hidden');
+  document.getElementById('potGlued').setAttribute('visibility', 'hidden');
+  document.getElementById('potStarry').setAttribute('visibility', 'hidden');
+  document.getElementById('closetMess').setAttribute('visibility', 'hidden');
+  document.getElementById('rainLayer').setAttribute('visibility', 'hidden');
+  document.getElementById('hhSweat').setAttribute('visibility', 'hidden');
+  document.getElementById('hhBlush').setAttribute('visibility', 'visible');
+  document.getElementById('hhMouth').setAttribute('d', 'M64 24 Q74 34 84 24');
+  document.getElementById('catTear').setAttribute('visibility', 'hidden');
+  document.getElementById('catMouth').setAttribute('d', 'M-20 22 Q-12 28 -4 22');
+  catEl.setAttribute('opacity', '1');
+  gmEl.setAttribute('visibility', 'hidden');
+  document.getElementById('gmGoldGlue').setAttribute('visibility', 'hidden');
+  ['shard1', 'shard2', 'shard3'].forEach(id => document.getElementById(id).setAttribute('visibility', 'inherit'));
+
+  // Play 3-beat animated opening film BEFORE showing any choices!
+  VG.playBeats([
+    {
+      who: '旁白', color: '#d85738', voice: 's1_b1', minMs: 2800,
+      text: '月亮升起来啦。阁楼花房里，摆着外婆最心爱的蓝色月亮花盆。小刺猬抱着红皮球，开心地在地板上滚来滚去。',
+      enter: () => { state.phase = 'film_play'; updateHud(); }
+    },
+    {
+      who: '小刺猬', color: '#8f5934', voice: 's1_b2', sfx: 'boing', minMs: 2400,
+      text: '「哇，看我的超级旋转球！哎呀，球弹得太高啦——糟了，停下来！」',
+      enter: () => { state.phase = 'film_throw'; state.ballT = 0; document.getElementById('hhBlush').setAttribute('visibility', 'hidden'); updateHud(); }
+    },
+    {
+      who: '旁白', color: '#d85738', voice: 's1_b3', sfx: 'shatter', minMs: 2800,
+      text: '哗啦一声！月亮花盆摔得粉碎！楼下突然传来外婆上楼的脚步声：「小刺猬，我上来给花盆浇水啦！」',
+      enter: () => {
+        state.phase = 'film_crash';
+        document.getElementById('potIntact').setAttribute('visibility', 'hidden');
+        document.getElementById('potBroken').setAttribute('visibility', 'visible');
+        document.getElementById('hhSweat').setAttribute('visibility', 'visible');
+        document.getElementById('hhMouth').setAttribute('d', 'M64 30 Q74 20 84 30');
+        setTimeout(() => VG.sfx('step'), 800);
+        updateHud();
+      }
+    }
+  ], enterDecidePhase);
+}
+
+function chooseGlue() {
+  state.phase = 'glue';
+  state.timerOn = false;
+  state.stones = Math.min(3, state.stones + 1);
+  document.getElementById('potBroken').setAttribute('visibility', 'hidden');
+  document.getElementById('potGlued').setAttribute('visibility', 'visible');
+  gmEl.setAttribute('visibility', 'visible');
+  VG.say({
+    who: '小刺猬', color: '#8f5934',
+    text: '快用胶水粘起来！只要外婆不仔细看，应该不会发现吧……哎呀，外婆拿水壶过来浇水了！',
+    voice: 's1_glue'
+  });
+  VG.setChoices([
+    {
+      label: '💧 看着外婆浇水……',
+      onClick: () => {
+        state.stones = Math.min(3, state.stones + 1);
+        document.getElementById('potGlued').setAttribute('visibility', 'hidden');
+        document.getElementById('potBroken').setAttribute('visibility', 'visible');
+        VG.sfx('shatter');
+        VG.toast('🪨 心里多了一块沉甸甸的石头');
+        VG.say({
+          who: '旁白', color: '#d85738',
+          text: '胶水还没干，一浇水花盆「哗啦」又裂开了！泥土流得满桌都是，小刺猬心里像压了一块大石头……',
+          voice: 's1_glue_fail'
+        });
+        VG.setChoices([
+          { label: '💛 不藏了，现在就向外婆坦白', cls: 'teal', onClick: chooseHonest },
+          { label: '⏪ 时光倒流，换个做法试试', onClick: resetScene },
+        ]);
+        updateHud();
+      }
+    }
+  ]);
+  updateHud();
+}
+
+function chooseCloset() {
+  state.phase = 'closet';
+  state.timerOn = false;
+  state.stones = Math.min(3, state.stones + 2);
+  document.getElementById('potBroken').setAttribute('visibility', 'hidden');
+  document.getElementById('closetMess').setAttribute('visibility', 'visible');
+  gmEl.setAttribute('visibility', 'visible');
+  VG.sfx('sad');
+  VG.toast('🪨 躲躲藏藏好累呀……');
+  VG.say({
+    who: '小刺猬', color: '#8f5934',
+    text: '先塞进大衣柜里藏起来吧！可是外婆一直在着急地找月亮花盆，泥土还从门缝漏出来了，我心跳得扑通扑通的……',
+    voice: 's1_closet'
+  });
+  VG.setChoices([
+    { label: '💛 鼓起勇气，打开衣柜告诉外婆', cls: 'teal', onClick: chooseHonest },
+    { label: '⏪ 时光倒流，重新选择', onClick: resetScene },
+  ]);
+  updateHud();
+}
+
+function chooseCat() {
+  state.phase = 'cat';
+  state.timerOn = false;
+  state.stones = 3;
+  document.getElementById('rainLayer').setAttribute('visibility', 'visible');
+  document.getElementById('catTear').setAttribute('visibility', 'visible');
+  document.getElementById('catMouth').setAttribute('d', 'M-20 26 Q-12 18 -4 26');
+  catEl.setAttribute('opacity', '0.68');
+  gmEl.setAttribute('visibility', 'visible');
+  VG.sfx('sad');
+  VG.toast('🐱 小橘猫被误会了……');
+  VG.say({
+    who: '旁白', color: '#d85738',
+    text: '小刺猬指了指窗台上的小橘猫。小橘猫委屈地「喵」了一声，低下头独自跑进了外面的雨里……小刺猬心里反而更难受了。',
+    voice: 's1_cat'
+  });
+  VG.setChoices([
+    { label: '💛 追上去承认错误，向小猫和外婆道歉！', cls: 'teal', onClick: chooseHonest },
+    { label: '⏪ 时光倒流，重新选择', onClick: resetScene },
+  ]);
+  updateHud();
+}
+
+function chooseHonest() {
+  state.phase = 'repair';
+  state.timerOn = false;
+  state.stones = 0;
+  document.getElementById('potBroken').setAttribute('visibility', 'visible');
+  document.getElementById('potGlued').setAttribute('visibility', 'hidden');
+  document.getElementById('closetMess').setAttribute('visibility', 'hidden');
+  document.getElementById('rainLayer').setAttribute('visibility', 'hidden');
+  document.getElementById('catTear').setAttribute('visibility', 'hidden');
+  document.getElementById('catMouth').setAttribute('d', 'M-20 22 Q-12 28 -4 22');
+  catEl.setAttribute('opacity', '1');
+  document.getElementById('hhSweat').setAttribute('visibility', 'hidden');
+  document.getElementById('hhBlush').setAttribute('visibility', 'visible');
+  document.getElementById('hhMouth').setAttribute('d', 'M64 24 Q74 34 84 24');
+  gmEl.setAttribute('visibility', 'visible');
+  document.getElementById('gmGoldGlue').setAttribute('visibility', 'visible');
+
+  VG.sfx('chime');
+  VG.toast('✨ 心里的石头一下子消失了！');
+  VG.say({
+    who: '小刺猬', color: '#2b8a88',
+    text: '「外婆，对不起！月亮花盆是我玩球不小心撞碎的！」外婆摸摸它的头拿出金粉胶水——请点地板上的 3 块碎瓷片，一起拼好它！',
+    voice: 's1_honest'
+  });
+  VG.setChoices([
+    { label: '✨ 提示：直接点击地上闪亮的 3 块瓷片拼回花盆！', disabled: true }
+  ]);
+  updateHud();
+}
+
+['shard1', 'shard2', 'shard3'].forEach(id => {
+  document.getElementById(id).addEventListener('click', () => {
+    if (state.phase !== 'repair' || state.repaired.has(id)) return;
+    state.repaired.add(id);
+    document.getElementById(id).setAttribute('visibility', 'hidden');
+    VG.sfx('sparkle');
+    VG.toast(`✨ 拼好第 ${state.repaired.size} 块星空碎片！`);
+    updateHud();
+    if (state.repaired.size === 3) finishStory();
+  });
+});
+
+function finishStory() {
+  state.phase = 'win';
+  document.getElementById('potBroken').setAttribute('visibility', 'hidden');
+  document.getElementById('potStarry').setAttribute('visibility', 'visible');
+  VG.sfx('fanfare');
+  VG.markDone('moon-pot', '星空花盆修补师');
+  VG.say({
+    who: '旁白', color: '#d85738',
+    text: '外婆没有生气，两人用金粉胶水把碎片拼成了一个闪闪发光的星空花盆，小橘猫也开心地跳回了窗台！',
+    voice: 's1_win'
+  });
+  updateHud();
+  setTimeout(() => {
+    VG.showModal({
+      emoji: '🌙✨',
+      title: '闪闪发光的星空花盆！',
+      body: '原来承认错误之后，心里的那块大石头一下子就轻了——而且和外婆一起动手，碎掉的花盆变成了全世界独一无二的星空花盆！',
+      parentTip: '可以顺着故事聊一句：「刚才你试着把花盆藏起来的时候，小刺猬心里是什么感觉？如果以后我们不小心打碎了东西，也可以像外婆和小刺猬一样一起想办法修补哦。」',
+      actions: [
+        { label: '⏪ 再玩一次探索其他分支', onClick: resetScene },
+        { label: '🪞 下一本：两面镜子的小镇', cls: 'primary', href: 'twin-mirrors.html' },
+        { label: '🏠 回绘本馆', href: '../index.html' },
+      ]
+    });
+  }, 1500);
+}
+
+// 12fps stop-motion life & countdown
+let lastSec = 0;
+VG.startLoop(document.getElementById('stage'), (t, f) => {
+  const jx = VG.jit(f, 1) * 1.4, jy = VG.jit(f, 2) * 1.4;
+  const hhShake = (state.phase === 'closet' || state.phase === 'cat' || state.phase === 'glue' || state.phase === 'film_crash') ? Math.sin(t * 22) * 3.5 : 0;
+  const hhWalk = state.phase === 'film_play' ? Math.sin(t * 2.8) * 34 : 0;
+  const hhBounce = state.phase === 'film_play' ? -Math.abs(Math.sin(t * 5.6)) * 12 : Math.sin(t * 4) * 3;
+  hhEl.setAttribute('transform', `translate(${(530 + hhWalk + jx + hhShake).toFixed(1)} ${(570 + hhBounce + jy).toFixed(1)})`);
+  if (state.phase === 'film_play') {
+    ballEl.setAttribute('cx', (650 + Math.sin(t * 3.2) * 55).toFixed(1));
+    ballEl.setAttribute('cy', (604 - Math.abs(Math.sin(t * 6.4)) * 45).toFixed(1));
+  } else if (state.phase === 'film_throw') {
+    state.ballT = Math.min(1, state.ballT + 0.055);
+    const u = state.ballT;
+    ballEl.setAttribute('cx', (650 + u * 145).toFixed(1));
+    ballEl.setAttribute('cy', (580 - Math.sin(u * Math.PI) * 290 - u * 160).toFixed(1));
+  }
+  catEl.setAttribute('transform', `translate(${(1240 + VG.jit(f, 3) * 1.2).toFixed(1)} ${(368 + Math.sin(t * 3) * 2.5).toFixed(1)})`);
+  const gmX = (state.phase === 'decide' || state.phase.startsWith('film_')) ? 1480 : 1070;
+  gmEl.setAttribute('transform', `translate(${(gmX + VG.jit(f, 4) * 1.2).toFixed(1)} ${(515 + Math.sin(t * 3.5) * 2).toFixed(1)})`);
+
+  // Animate clickable shards pulse during repair
+  if (state.phase === 'repair') {
+    const pulse = 1 + 0.08 * Math.sin(t * 8);
+    const coords = { shard1: [675, 605], shard2: [868, 598], shard3: [768, 638] };
+    for (const [id, [cx, cy]] of Object.entries(coords)) {
+      if (!state.repaired.has(id)) {
+        document.getElementById(id).setAttribute('transform', `translate(${cx} ${cy}) scale(${pulse.toFixed(3)})`);
+      }
+    }
+  }
+
+  // Countdown tick
+  if (state.timerOn && Math.floor(t) !== lastSec) {
+    lastSec = Math.floor(t);
+    state.countdown = Math.max(0, state.countdown - 1);
+    if (state.countdown <= 5 && state.countdown > 0) VG.sfx('tick');
+    updateHud();
+    if (state.countdown === 0) {
+      state.timerOn = false;
+      gmEl.setAttribute('visibility', 'visible');
+      VG.toast('👣 外婆推门上楼啦！快做决定吧！');
+    }
+  }
+});
+
+document.getElementById('muteBtn').addEventListener('click', e => VG.toggleMute(e.currentTarget));
+document.getElementById('rewindBtn').addEventListener('click', () => { VG.hideModal(); resetScene(); });
+
+VG.showModal({
+  emoji: '🪴🦔',
+  title: 'Story 01 · 碎掉的月亮花盆',
+  body: '阁楼花房里传来一声清脆的「哗啦」——小刺猬不小心撞碎了外婆最心爱的月亮花盆。楼梯上传来了脚步声，你会帮它怎么做呢？',
+  actions: [{ label: '▶ 推开阁楼门', cls: 'primary', onClick: resetScene }]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>两面镜子的小镇 · 小种子互动绘本</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .mirror-btn {
+    background: linear-gradient(135deg, #ffe285, #f5b335); color: #361d06;
+    border: 2.5px solid #965b08; font-weight: 900;
+  }
+  .mirror-btn:hover { background: linear-gradient(135deg, #ffecad, #ffc754); }
+</style>
+</head>
+<body class="story-body">
+<div class="stage-wrap">
+  <div class="top-nav">
+    <div class="group">
+      <a class="pill-btn" href="../index.html">🏠 返回绘本馆</a>
+      <button class="pill-btn" id="resetBtn">🔄 重玩</button>
+    </div>
+    <div class="hud-status">
+      <span id="viewLabel">🦉 当前：猫头鹰的视角</span>
+      <button class="pill-btn mirror-btn" id="flipMirrorBtn">🪞 翻转魔法镜子</button>
+    </div>
+    <div class="group">
+      <button class="pill-btn" id="muteBtn">🔊 声音开</button>
+    </div>
+  </div>
+
+  <div class="pop-toast" id="popToast"></div>
+
+  <svg id="stage" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+    <!-- Sky switches palette smoothly between Owl's cold night & Squirrel's warm dusk -->
+    <rect id="skyBg" width="1600" height="900" fill="#223052"/>
+    <circle id="skyOrb" cx="300" cy="170" r="56" fill="#e9eefc" opacity="0.9"/>
+
+    <!-- Far paper hills -->
+    <path id="farHills" d="M0 540 Q320 390 660 510 T1600 480 L1600 900 L0 900 Z" fill="#2e4169" filter="url(#paperSoft)"/>
+
+    <!-- Shimmering River -->
+    <rect x="0" y="610" width="1600" height="290" fill="#295f8a"/>
+    <g id="ripples" stroke="#7bc5eb" stroke-width="5" stroke-linecap="round" opacity="0.55">
+      <line x1="220" y1="670" x2="360" y2="670"/><line x1="650" y1="710" x2="840" y2="710"/>
+      <line x1="1080" y1="680" x2="1260" y2="680"/><line x1="420" y1="760" x2="580" y2="760"/>
+    </g>
+
+    <!-- Left & Right River Banks -->
+    <path d="M0 530 Q260 520 420 620 L420 900 L0 900 Z" fill="#3a634b" filter="url(#paper)"/>
+    <path d="M1180 620 Q1340 520 1600 530 L1600 900 L1180 900 Z" fill="#4f7c4c" filter="url(#paper)"/>
+
+    <!-- Wooden Arched Bridge -->
+    <g filter="url(#paper)">
+      <path d="M320 615 Q800 415 1280 615" fill="none" stroke="#85522f" stroke-width="44" stroke-linecap="round"/>
+      <path d="M340 582 Q800 382 1260 582" fill="none" stroke="#a66b3f" stroke-width="10"/>
+      <!-- Lantern Post at Bridge Center -->
+      <rect x="788" y="255" width="24" height="260" rx="6" fill="#633a1e"/>
+      <rect x="788" y="268" width="96" height="14" rx="5" fill="#633a1e"/>
+    </g>
+
+    <!-- OWL-ONLY OBSCURING BRANCHES (Create the visual blind spot in Owl's view!) -->
+    <g id="owlBlindSpot" filter="url(#paper)">
+      <path d="M0 190 Q240 240 440 280 L380 355 Q190 310 0 330 Z" fill="#20382e"/>
+      <ellipse cx="640" cy="360" rx="115" ry="72" fill="#233d32"/>
+      <ellipse cx="725" cy="395" rx="75" ry="52" fill="#2b4a3c"/>
+      <!-- Suspicious shadow thought cloud over squirrel -->
+      <g transform="translate(880 210)">
+        <rect x="-118" y="-36" width="236" height="62" rx="31" fill="#fff7e3" stroke="#36486e" stroke-width="4"/>
+        <text x="0" y="4" text-anchor="middle" font-size="24" font-weight="900" fill="#2b335c">❓ 鬼鬼祟祟在拿灯笼？</text>
+      </g>
+    </g>
+
+    <!-- SQUIRREL-ONLY TRUTH LAYER: Wind Gusts + Snapped Rope Hotspot! -->
+    <g id="squirrelTruth" visibility="hidden">
+      <!-- Swirling Wind Ribbons -->
+      <g id="windGusts" stroke="#fff7dc" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.88">
+        <path d="M510 280 Q660 250 790 305 Q840 325 815 352 Q790 370 765 348"/>
+        <path d="M560 365 Q710 335 860 385 Q905 400 885 425"/>
+        <path d="M1060 230 Q950 265 860 295"/>
+      </g>
+      <!-- Clickable Broken Rope Clue! -->
+      <g id="ropeClue" class="hotspot" transform="translate(868 308)">
+        <circle cx="0" cy="0" r="46" fill="#ffe169" opacity="0.28"/>
+        <circle cx="0" cy="0" r="36" fill="none" stroke="#ffe169" stroke-width="4" stroke-dasharray="8 6"/>
+        <line x1="0" y1="-26" x2="0" y2="-4" stroke="#f5d59c" stroke-width="6" stroke-linecap="round"/>
+        <line x1="0" y1="8" x2="10" y2="26" stroke="#f5d59c" stroke-width="6" stroke-linecap="round"/>
+        <text x="0" y="-50" text-anchor="middle" font-size="22" font-weight="900" fill="#fff7d6">👆 点这里看断掉的绳子！</text>
+      </g>
+    </g>
+
+    <!-- Big Bridge Lantern (Being saved by Squirrel, or hanging happily in finale) -->
+    <g id="lantern" transform="translate(888 410)" filter="url(#paper)">
+      <circle cx="0" cy="0" r="46" fill="#ffe37a" opacity="0.3"/>
+      <rect x="-18" y="-32" width="36" height="10" rx="4" fill="#6b3d1e"/>
+      <ellipse cx="0" cy="4" rx="28" ry="34" fill="#ffcf4a" stroke="#c96518" stroke-width="5"/>
+      <ellipse cx="0" cy="4" rx="14" ry="26" fill="#fff5b8"/>
+      <rect x="-14" y="34" width="28" height="9" rx="4" fill="#6b3d1e"/>
+    </g>
+
+    <!-- Owl Character (Left) -->
+    <g id="owl" transform="translate(275 455)" filter="url(#paper)">
+      <ellipse cx="0" cy="18" rx="68" ry="86" fill="#7c5e4a"/>
+      <ellipse cx="0" cy="36" rx="46" ry="58" fill="#dfc4a2"/>
+      <!-- Ear tufts -->
+      <polygon points="-55,-50 -70,-92 -24,-64" fill="#634837"/>
+      <polygon points="55,-50 70,-92 24,-64" fill="#634837"/>
+      <!-- Big round eyes -->
+      <circle cx="-24" cy="-16" r="24" fill="#fff8e0" stroke="#5c4230" stroke-width="4"/>
+      <circle cx="24" cy="-16" r="24" fill="#fff8e0" stroke="#5c4230" stroke-width="4"/>
+      <circle cx="-18" cy="-16" r="10" fill="#23160e"/>
+      <circle cx="30" cy="-16" r="10" fill="#23160e"/>
+      <!-- Angry eyebrows (hidden when reconciled) -->
+      <g id="owlBrows" stroke="#473022" stroke-width="7" stroke-linecap="round">
+        <line x1="-42" y1="-44" x2="-10" y2="-32"/>
+        <line x1="42" y1="-44" x2="10" y2="-32"/>
+      </g>
+      <polygon points="-10,0 10,0 0,18" fill="#e69d2e"/>
+    </g>
+
+    <!-- Squirrel Character (On Bridge, hugging the lantern!) -->
+    <g id="squirrel" transform="translate(952 465)" filter="url(#paper)">
+      <!-- Fluffy curled tail -->
+      <path d="M36 32 C125 -5 120 -115 48 -95 C15 -84 18 -30 42 -10 Z" fill="#d97236"/>
+      <ellipse cx="0" cy="18" rx="42" ry="48" fill="#c96029"/>
+      <ellipse cx="-14" cy="24" rx="22" ry="30" fill="#f5dbb6"/>
+      <circle cx="-16" cy="-34" r="34" fill="#d97236"/>
+      <polygon points="-36,-62 -28,-88 -12,-64" fill="#c96029"/>
+      <polygon points="0,-62 12,-88 18,-60" fill="#c96029"/>
+      <circle cx="-28" cy="-38" r="6" fill="#2b180d"/>
+      <circle cx="-26" cy="-40" r="2" fill="#fff"/>
+      <!-- Arms reaching to hold lantern -->
+      <path d="M-28 0 L-68 -24" stroke="#c96029" stroke-width="14" stroke-linecap="round"/>
+      <path d="M-24 18 L-64 0" stroke="#c96029" stroke-width="14" stroke-linecap="round"/>
+    </g>
+
+    <!-- Festive Fireflies (Finale) -->
+    <g id="fireflies" visibility="hidden">
+      <circle cx="520" cy="340" r="7" fill="#fff49c"/>
+      <circle cx="670" cy="260" r="6" fill="#fff49c"/>
+      <circle cx="960" cy="280" r="8" fill="#fff49c"/>
+      <circle cx="1110" cy="350" r="6" fill="#fff49c"/>
+      <circle cx="790" cy="195" r="7" fill="#fff49c"/>
+    </g>
+
+    <rect width="1600" height="900" fill="url(#vgVignette)" pointer-events="none"/>
+  </svg>
+
+  <div class="story-dock">
+    <div class="speech-card">
+      <div class="speaker-tag" id="speakerTag">旁白</div>
+      <div class="speech-text" id="speechText">点「开始故事」，看看桥上的灯笼发生了什么！</div>
+    </div>
+    <div class="choices-row" id="choicesRow"></div>
+  </div>
+
+  <div class="modal-mask" id="modalMask">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+</div>
+
+<script src="../shared/engine.js"></script>
+<script>
+'use strict';
+
+const S = {
+  view: 'film_calm', // 'film_calm' | 'owl' | 'squirrel' | 'peace'
+  seenOwl: false,
+  seenSquirrel: false,
+  foundRope: false,
+  interactive: false,
+};
+
+const owlEl = document.getElementById('owl');
+const sqEl = document.getElementById('squirrel');
+const lanternEl = document.getElementById('lantern');
+
+function applyView(v, speak = true) {
+  S.view = v;
+  const isOwl = v === 'owl';
+  const isPeace = v === 'peace';
+
+  document.getElementById('skyBg').setAttribute('fill', isOwl ? '#223052' : (isPeace ? '#2c3d68' : '#d98448'));
+  document.getElementById('skyOrb').setAttribute('fill', isOwl ? '#e9eefc' : '#ffe382');
+  document.getElementById('farHills').setAttribute('fill', isOwl ? '#2e4169' : (isPeace ? '#39527a' : '#9c5a3c'));
+  document.getElementById('owlBlindSpot').setAttribute('visibility', isOwl ? 'visible' : 'hidden');
+  document.getElementById('squirrelTruth').setAttribute('visibility', v === 'squirrel' ? 'visible' : 'hidden');
+  document.getElementById('fireflies').setAttribute('visibility', isPeace ? 'visible' : 'hidden');
+  document.getElementById('owlBrows').setAttribute('visibility', isPeace ? 'hidden' : 'visible');
+  document.getElementById('viewLabel').textContent = isPeace ? '🏮 小镇和好啦！' : (isOwl ? '🦉 当前：猫头鹰的视角' : '🐿️ 当前：松鼠的视角');
+  document.getElementById('flipMirrorBtn').textContent = isOwl ? '🪞 切到松鼠视角看看' : '🪞 切回猫头鹰视角';
+
+  if (isOwl) {
+    S.seenOwl = true;
+    if (speak) {
+      VG.say({
+        who: '猫头鹰', color: '#475c8c',
+        text: '「我站在树梢上看得很清楚！那只小松鼠鬼鬼祟祟爬上桥，一把抓走了我们大家的灯笼！」（试试点顶部的 🪞 魔法镜子换个角度！）',
+        voice: 's2_owl'
+      });
+    }
+  } else if (v === 'squirrel') {
+    S.seenSquirrel = true;
+    if (speak) {
+      VG.say({
+        who: '小松鼠', color: '#c96029',
+        text: '「才不是呢！刚才刮起好大的怪风，绳子吹断了，我拼命扑过去抱住灯笼，才没让它掉进大河里！」（快点画面里闪光的断绳子！）',
+        voice: 's2_sq'
+      });
+    }
+  }
+  refreshChoices();
+}
+
+function refreshChoices() {
+  if (!S.interactive || S.view === 'peace') return;
+  const items = [];
+  items.push({
+    label: S.view === 'owl' ? '🪞 翻转镜子：看松鼠那边' : '🪞 翻转镜子：看猫头鹰那边',
+    cls: 'warn', sfx: 'flip',
+    onClick: () => applyView(S.view === 'owl' ? 'squirrel' : 'owl')
+  });
+
+  if (!S.foundRope) {
+    items.push({
+      label: '⚖️ 直接批评松鼠偷灯笼',
+      onClick: () => {
+        VG.sfx('sad');
+        VG.toast('😢 松鼠委屈地哭了……是不是还没看清另一边？');
+        VG.say({
+          who: '旁白', color: '#d85738',
+          text: '松鼠委屈地垂下了大尾巴：「你根本没站到桥上看看呀……」快点「翻转镜子」去松鼠那边看看真相吧！',
+        });
+      }
+    });
+  } else {
+    items.push({
+      label: '🤝 请两边一起站到桥上看断绳，重新挂好灯笼！',
+      cls: 'teal',
+      onClick: finishPeace
+    });
+  }
+  VG.setChoices(items);
+}
+
+document.getElementById('ropeClue').addEventListener('click', () => {
+  if (S.view !== 'squirrel' || S.foundRope) return;
+  S.foundRope = true;
+  VG.sfx('sparkle');
+  VG.toast('💡 找到了！是怪风吹断了绳子，松鼠在救灯笼！');
+  document.getElementById('ropeClue').querySelector('text').textContent = '✅ 已发现：风吹断了绳子！';
+  VG.say({
+    who: '旁白', color: '#2b8a88',
+    text: '哇！原来从猫头鹰的树梢看过去，树枝正好挡住了断绳和大风！两边都看过以后，真相完全清楚啦！',
+    voice: 's2_both'
+  });
+  refreshChoices();
+});
+
+function finishPeace() {
+  applyView('peace', false);
+  VG.sfx('fanfare');
+  VG.markDone('twin-mirrors', '双视角真相小侦探');
+  VG.say({
+    who: '旁白', color: '#d85738',
+    text: '误会解开了！猫头鹰红着脸向松鼠道了歉，大家一起把灯笼重新挂牢，整座小镇亮起了温暖的灯光！',
+    voice: 's2_win'
+  });
+  VG.setChoices([]);
+  setTimeout(() => {
+    VG.showModal({
+      emoji: '🪞🏮',
+      title: '两面镜子照出大团圆！',
+      body: '原来猫头鹰并没有说谎，松鼠也没有偷东西——只是站的位置不同，树枝挡住了另一半画面！换双眼睛看一看，误会一下子就化成温暖的灯光啦。',
+      parentTip: '共读小问题：「在幼儿园或家里，有没有什么时候我们只看到了画面的一半，就以为别人是故意的？下次可以想象自己手里也有一面『魔法镜子』哦！」',
+      actions: [
+        { label: '🔄 再玩一次', onClick: startStory },
+        { label: '🍬 下一本：最后一颗糖果树', cls: 'primary', href: 'candy-tree.html' },
+        { label: '🏠 回绘本馆', href: '../index.html' },
+      ]
+    });
+  }, 1500);
+}
+
+function startStory() {
+  VG.cancelSequence();
+  S.seenOwl = false;
+  S.seenSquirrel = false;
+  S.foundRope = false;
+  S.interactive = false;
+  document.getElementById('ropeClue').querySelector('text').textContent = '👆 点这里看断掉的绳子！';
+
+  // Play 3-beat animated opening film before handing over the Magic Mirror!
+  VG.playBeats([
+    {
+      who: '旁白', color: '#d85738', voice: 's2_b1', minMs: 2800,
+      text: '月亮河把小镇分成两岸。每天傍晚，大桥正中央都会挂起一盏暖烘烘的大灯笼，照亮大家回家的路。',
+      enter: () => {
+        S.view = 'film_calm';
+        document.getElementById('skyBg').setAttribute('fill', '#e09a5c');
+        document.getElementById('skyOrb').setAttribute('fill', '#ffe799');
+        document.getElementById('farHills').setAttribute('fill', '#966248');
+        document.getElementById('owlBlindSpot').setAttribute('visibility', 'hidden');
+        document.getElementById('squirrelTruth').setAttribute('visibility', 'hidden');
+        document.getElementById('fireflies').setAttribute('visibility', 'visible');
+        document.getElementById('owlBrows').setAttribute('visibility', 'hidden');
+        document.getElementById('viewLabel').textContent = '🎬 傍晚的月亮河大桥…';
+      }
+    },
+    {
+      who: '猫头鹰', color: '#475c8c', voice: 's2_b2', sfx: 'whoosh', minMs: 2600,
+      text: '「咦？今晚桥上怎么黑漆漆的！我从树梢往下看——天哪，那只小松鼠正抱着我们的灯笼！」',
+      enter: () => {
+        applyView('owl', false);
+      }
+    },
+    {
+      who: '旁白', color: '#d85738', voice: 's2_b3', sfx: 'flip', minMs: 2600,
+      text: '猫头鹰气呼呼地大喊有人偷灯笼，小松鼠却急得直摆手。先别急着下结论，用魔法镜子换个视角看看真相吧！',
+      enter: () => {
+        VG.toast('🪞 魔法镜子已解锁！');
+      }
+    }
+  ], () => {
+    S.interactive = true;
+    applyView('owl', false);
+    refreshChoices();
+  });
+}
+
+VG.startLoop(document.getElementById('stage'), (t, f) => {
+  const bob = Math.sin(t * 3.5) * 4;
+  if (S.view === 'film_calm') {
+    owlEl.setAttribute('transform', `translate(${(275 + VG.jit(f, 1)).toFixed(1)} ${(455 + bob).toFixed(1)})`);
+    sqEl.setAttribute('transform', `translate(${(1320 + VG.jit(f, 2)).toFixed(1)} ${(465 - bob).toFixed(1)})`);
+    lanternEl.setAttribute('transform', `translate(868 ${(328 + Math.sin(t * 2.2) * 5).toFixed(1)})`);
+  } else if (S.view === 'peace') {
+    owlEl.setAttribute('transform', `translate(${(620 + VG.jit(f, 1) * 1.2).toFixed(1)} ${(450 + bob).toFixed(1)})`);
+    sqEl.setAttribute('transform', `translate(${(980 + VG.jit(f, 2) * 1.2).toFixed(1)} ${(455 - bob).toFixed(1)})`);
+    lanternEl.setAttribute('transform', `translate(868 ${(328 + Math.sin(t * 2.5) * 4).toFixed(1)})`);
+  } else {
+    owlEl.setAttribute('transform', `translate(${(275 + VG.jit(f, 1) * 1.3).toFixed(1)} ${(455 + bob).toFixed(1)})`);
+    const sway = S.view === 'squirrel' ? Math.sin(t * 9) * 6 : 0;
+    sqEl.setAttribute('transform', `translate(${(952 + sway).toFixed(1)} ${(465 + Math.sin(t * 5) * 3).toFixed(1)})`);
+    lanternEl.setAttribute('transform', `translate(${(888 + sway).toFixed(1)} ${(410 + Math.sin(t * 5) * 4).toFixed(1)})`);
+  }
+  const wg = document.getElementById('windGusts');
+  if (S.view === 'squirrel') wg.setAttribute('transform', `translate(${(Math.sin(t * 6) * 26).toFixed(1)} 0)`);
+});
+
+document.getElementById('flipMirrorBtn').addEventListener('click', () => {
+  if (S.view === 'peace' || !S.interactive) return;
+  VG.sfx('flip');
+  applyView(S.view === 'owl' ? 'squirrel' : 'owl');
+});
+document.getElementById('muteBtn').addEventListener('click', e => VG.toggleMute(e.currentTarget));
+document.getElementById('resetBtn').addEventListener('click', () => { VG.hideModal(); startStory(); });
+
+VG.showModal({
+  emoji: '🪞🦉🐿️',
+  title: 'Story 02 · 两面镜子的小镇',
+  body: '大桥上的大灯笼不见了，河两岸的猫头鹰和小松鼠吵得不可开交！戴上神奇的「魔法镜子」，随时切换视角，亲自找出真相吧。',
+  actions: [{ label: '▶ 走进小镇', cls: 'primary', onClick: startStory }]
+});
+</script>
+</body>
+</html>

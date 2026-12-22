@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>声音收藏家 · 小种子互动绘本</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .listen-bar-wrap {
+    width: 140px; height: 12px; background: #dfd1b8; border-radius: 999px; overflow: hidden;
+    border: 1.5px solid #8a623c;
+  }
+  .listen-bar-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, #3da5a3, #f0b429);
+    transition: width .25s linear;
+  }
+</style>
+</head>
+<body class="story-body">
+<div class="stage-wrap">
+  <div class="top-nav">
+    <div class="group">
+      <a class="pill-btn" href="../index.html">🏠 返回绘本馆</a>
+      <button class="pill-btn" id="resetBtn">🔄 重玩</button>
+    </div>
+    <div class="hud-status">
+      <span id="noiseTxt">📢 集市吵闹度：100%</span>
+      <span style="opacity:.4">|</span>
+      <span>👂 倾听进度</span>
+      <div class="listen-bar-wrap"><div class="listen-bar-fill" id="listenFill"></div></div>
+    </div>
+    <div class="group">
+      <button class="pill-btn" id="muteBtn">🔊 声音开</button>
+    </div>
+  </div>
+
+  <div class="pop-toast" id="popToast"></div>
+
+  <svg id="stage" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+    <!-- Warm Paper Market Sky -->
+    <rect width="1600" height="900" fill="#f7deb4"/>
+    <!-- Cobblestone Plaza -->
+    <rect y="560" width="1600" height="340" fill="#c99a6b"/>
+    <rect y="560" width="1600" height="14" fill="#a8794d"/>
+
+    <!-- Colorful Market Bunting -->
+    <g filter="url(#paperSoft)">
+      <path d="M0 105 Q400 185 800 125 T1600 110" fill="none" stroke="#7d4a26" stroke-width="5"/>
+      <polygon points="180,136 230,144 202,190" fill="#e65c42"/>
+      <polygon points="370,152 420,152 395,202" fill="#3da5a3"/>
+      <polygon points="570,144 620,138 598,190" fill="#f0b429"/>
+      <polygon points="970,136 1020,144 992,190" fill="#e65c42"/>
+      <polygon points="1180,152 1230,152 1205,202" fill="#3da5a3"/>
+      <polygon points="1380,140 1430,130 1410,184" fill="#f0b429"/>
+    </g>
+
+    <!-- NOISY STALL 1: Drum Bear (Left) -->
+    <g id="stallDrum" class="hotspot" transform="translate(275 495)" filter="url(#paper)">
+      <rect x="-125" y="-175" width="250" height="58" rx="10" fill="#d85738"/>
+      <rect x="-112" y="-118" width="16" height="225" fill="#7d4f2b"/>
+      <rect x="96" y="-118" width="16" height="225" fill="#7d4f2b"/>
+      <!-- Bear -->
+      <circle cx="0" cy="-42" r="46" fill="#9c6239"/>
+      <circle cx="-34" cy="-76" r="16" fill="#9c6239"/><circle cx="34" cy="-76" r="16" fill="#9c6239"/>
+      <circle cx="-15" cy="-46" r="5" fill="#2b180d"/><circle cx="15" cy="-46" r="5" fill="#2b180d"/>
+      <!-- Big Drum -->
+      <ellipse cx="0" cy="48" rx="74" ry="38" fill="#ffe184" stroke="#b83b28" stroke-width="10"/>
+      <g id="waveDrum" stroke="#d85738" stroke-width="6" fill="none" stroke-linecap="round">
+        <path d="M95 -40 Q135 -15 95 15"/><path d="M120 -60 Q175 -15 120 35"/>
+        <text x="0" y="-138" text-anchor="middle" font-size="24" font-weight="900" fill="#fffaf0" stroke="none">🥁 咚咚咚！点我小声点</text>
+      </g>
+      <text id="quietDrum" x="0" y="-138" text-anchor="middle" font-size="24" font-weight="900" fill="#ffe9a3" visibility="hidden">🤫 小熊轻轻放下了鼓槌</text>
+    </g>
+
+    <!-- NOISY STALL 2: Bell Rooster (Top Center) -->
+    <g id="stallBell" class="hotspot" transform="translate(800 345)" filter="url(#paper)">
+      <rect x="-135" y="-115" width="270" height="54" rx="10" fill="#2b8a88"/>
+      <circle cx="0" cy="-12" r="42" fill="#fffaf0"/>
+      <path d="M-18 -52 Q0 -80 18 -52" fill="#e03a3e"/>
+      <polygon points="34,-16 62,-8 34,0" fill="#f4a62a"/>
+      <circle cx="14" cy="-18" r="5" fill="#2b180d"/>
+      <!-- Shiny Bell -->
+      <path d="M-95 20 Q-80 -18 -65 20 Z" fill="#ffd447" stroke="#9e6b09" stroke-width="4"/>
+      <g id="waveBell" stroke="#2b8a88" stroke-width="6" fill="none" stroke-linecap="round">
+        <path d="M-120 -25 Q-155 0 -120 25"/><path d="M115 -25 Q150 0 115 25"/>
+        <text x="0" y="-80" text-anchor="middle" font-size="24" font-weight="900" fill="#fffaf0" stroke="none">🔔 叮铃铃！点我小声点</text>
+      </g>
+      <text id="quietBell" x="0" y="-80" text-anchor="middle" font-size="24" font-weight="900" fill="#c7fff4" visibility="hidden">🤫 公鸡轻轻收起了摇铃</text>
+    </g>
+
+    <!-- NOISY STALL 3: Horn Frog (Right) -->
+    <g id="stallHorn" class="hotspot" transform="translate(1325 495)" filter="url(#paper)">
+      <rect x="-140" y="-175" width="280" height="58" rx="10" fill="#d98c2b"/>
+      <rect x="-112" y="-118" width="16" height="225" fill="#7d4f2b"/>
+      <rect x="96" y="-118" width="16" height="225" fill="#7d4f2b"/>
+      <!-- Frog -->
+      <ellipse cx="0" cy="8" rx="54" ry="44" fill="#63ad57"/>
+      <circle cx="-26" cy="-34" r="18" fill="#63ad57"/><circle cx="26" cy="-34" r="18" fill="#63ad57"/>
+      <circle cx="-26" cy="-34" r="7" fill="#fff"/><circle cx="-26" cy="-34" r="3.5" fill="#111"/>
+      <circle cx="26" cy="-34" r="7" fill="#fff"/><circle cx="26" cy="-34" r="3.5" fill="#111"/>
+      <!-- Brass Trumpet -->
+      <polygon points="-38,8 -104,-14 -104,30" fill="#ffd447" stroke="#9e6b09" stroke-width="4"/>
+      <g id="waveHorn" stroke="#d98c2b" stroke-width="6" fill="none" stroke-linecap="round">
+        <path d="M-125 -20 Q-165 8 -125 36"/><path d="M-150 -40 Q-200 8 -150 56"/>
+        <text x="0" y="-138" text-anchor="middle" font-size="24" font-weight="900" fill="#fffaf0" stroke="none">🎺 嘟嘟嘟！点我小声点</text>
+      </g>
+      <text id="quietHorn" x="0" y="-138" text-anchor="middle" font-size="24" font-weight="900" fill="#fff5cc" visibility="hidden">🤫 青蛙微笑着收起小喇叭</text>
+    </g>
+
+    <!-- HIDDEN TREASURE MAP OVERLAY (Glows in Center-Top as Snail Finishes Speaking!) -->
+    <g id="treasureMap" visibility="hidden" transform="translate(800 500)" filter="url(#paper)">
+      <rect x="-250" y="-76" width="500" height="122" rx="18" fill="#fff7dc" stroke="#c9852e" stroke-width="5"/>
+      <path d="M-195 -24 Q-90 -56 0 -22 T175 -24" fill="none" stroke="#d85738" stroke-width="6" stroke-dasharray="12 8"/>
+      <text x="-185" y="22" text-anchor="middle" font-size="22" font-weight="900" fill="#7d4a26">🌉 红木桥</text>
+      <text x="-10" y="22" text-anchor="middle" font-size="22" font-weight="900" fill="#3a7d44">🌳 大榕树</text>
+      <text x="165" y="22" text-anchor="middle" font-size="24" font-weight="900" fill="#c96814">⭐ 星星饼干！</text>
+    </g>
+
+    <!-- SHY LITTLE SNAIL (Center Foreground) -->
+    <g id="snail" transform="translate(800 638)" filter="url(#paper)">
+      <!-- Body (hides inside shell when rushed!) -->
+      <g id="snailBody">
+        <ellipse cx="18" cy="34" rx="74" ry="24" fill="#efd2a8" stroke="#a67c52" stroke-width="3"/>
+        <line x1="68" y1="22" x2="86" y2="-16" stroke="#a67c52" stroke-width="6" stroke-linecap="round"/>
+        <line x1="82" y1="24" x2="106" y2="-10" stroke="#a67c52" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="86" cy="-18" r="8" fill="#2b180d"/><circle cx="88" cy="-20" r="2.5" fill="#fff"/>
+        <circle cx="106" cy="-12" r="8" fill="#2b180d"/><circle cx="108" cy="-14" r="2.5" fill="#fff"/>
+        <path d="M74 36 Q84 42 94 36" fill="none" stroke="#6b442b" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <!-- Spiral Shell -->
+      <circle cx="-12" cy="2" r="56" fill="#c97a40" stroke="#7d441b" stroke-width="5"/>
+      <circle cx="-12" cy="2" r="36" fill="none" stroke="#f5dbb6" stroke-width="6"/>
+      <circle cx="-12" cy="2" r="18" fill="none" stroke="#f5dbb6" stroke-width="5"/>
+      <!-- Whisper bubble -->
+      <g id="snailBubble" transform="translate(155 -48)">
+        <rect x="-115" y="-34" width="230" height="58" rx="29" fill="#fffaf0" stroke="#9b744d" stroke-width="3"/>
+        <text id="snailBubbleTxt" x="0" y="4" text-anchor="middle" font-size="22" font-weight="800" fill="#5e4229">……太吵了听不见……</text>
+      </g>
+    </g>
+
+    <rect width="1600" height="900" fill="url(#vgVignette)" pointer-events="none"/>
+  </svg>
+
+  <div class="story-dock">
+    <div class="speech-card">
+      <div class="speaker-tag" id="speakerTag">旁白</div>
+      <div class="speech-text" id="speechText">点「走进集市」，帮害羞的小蜗牛讲完它的秘密吧！</div>
+    </div>
+    <div class="choices-row" id="choicesRow"></div>
+  </div>
+
+  <div class="modal-mask" id="modalMask">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+</div>
+
+<script src="../shared/engine.js"></script>
+<script>
+'use strict';
+
+const M = {
+  quiet: { drum: false, bell: false, horn: false },
+  hiding: false,
+  listening: false,
+  listenPct: 0, // 0..100
+  clueStep: 0,
+  won: false,
+  interactive: false,
+  snailX: 800, snailTargetX: 800,
+};
+
+function quietCount() {
+  return Object.values(M.quiet).filter(Boolean).length;
+}
+
+function updateHud() {
+  const noise = Math.round((1 - quietCount() / 3) * 100);
+  document.getElementById('noiseTxt').textContent = noise === 0 ? '🍃 集市吵闹度：0%（静悄悄）' : `📢 集市吵闹度：${noise}%`;
+  document.getElementById('listenFill').style.width = `${M.listenPct}%`;
+}
+
+function shushStall(key, waveId, quietId, name) {
+  if (!M.interactive || M.won || M.quiet[key]) return;
+  M.quiet[key] = true;
+  M.hiding = false;
+  document.getElementById('snailBody').setAttribute('visibility', 'visible');
+  document.getElementById(waveId).setAttribute('visibility', 'hidden');
+  document.getElementById(quietId).setAttribute('visibility', 'visible');
+  VG.sfx('shush');
+  VG.toast(`🤫 ${name}轻轻安静下来了！`);
+  updateHud();
+
+  const q = quietCount();
+  if (q < 3) {
+    document.getElementById('snailBubbleTxt').textContent = `好安静一点了…(${q}/3)`;
+    VG.say({
+      who: '旁白', color: '#2b8a88',
+      text: `嘘——${name}轻轻安静下来了！集市里还有 ${3 - q} 个热闹的小摊，再点一点请它们小声点吧！`,
+      voice: q === 1 ? 's6_shush' : ''
+    });
+  } else {
+    startQuietListening();
+  }
+  refreshChoices();
+}
+
+function startQuietListening() {
+  M.listening = true;
+  M.hiding = false;
+  M.listenPct = 10;
+  M.clueStep = 1;
+  document.getElementById('snailBody').setAttribute('visibility', 'visible');
+  document.getElementById('snailBubbleTxt').textContent = '穿过红色的木头小桥…';
+  VG.sfx('chime');
+  VG.toast('👂 集市安静下来啦！忍住别催它，静静听完哦～');
+  VG.say({
+    who: '小蜗牛', color: '#a86532',
+    text: '「谢谢你愿意等我……（慢慢地说）穿过那座红色的木头小桥……再等我喘一口气……」',
+    voice: 's6_clue1'
+  });
+  refreshChoices();
+}
+
+function rushSnail() {
+  if (M.won) return;
+  M.hiding = true;
+  M.listening = false;
+  M.listenPct = 0;
+  M.clueStep = 0;
+  document.getElementById('snailBody').setAttribute('visibility', 'hidden');
+  document.getElementById('snailBubbleTxt').textContent = '💦 缩进壳里了…';
+  VG.sfx('sad');
+  VG.toast('🐌 哎呀！被催促后，小蜗牛吓得缩进壳里了…');
+  VG.say({
+    who: '小蜗牛', color: '#a86532',
+    text: '「哇，吓我一跳！大家都在催我，我一紧张就忘了要说什么，先缩回壳里躲一会儿……」',
+    voice: 's6_rush'
+  });
+  updateHud();
+  refreshChoices();
+}
+
+function finishListen() {
+  M.won = true;
+  M.listening = false;
+  M.listenPct = 100;
+  document.getElementById('treasureMap').setAttribute('visibility', 'visible');
+  document.getElementById('snailBubbleTxt').textContent = '⭐ 树洞里的星星饼干！';
+  updateHud();
+  VG.sfx('fanfare');
+  VG.markDone('sound-collector', '最温柔的倾听者');
+  VG.say({
+    who: '旁白', color: '#d85738',
+    text: '安静听完小蜗牛的每一句话，藏宝图上的金色小路全部亮了起来！大榕树左边第三个树洞里，藏着送给朋友的星星饼干！',
+    voice: 's6_win'
+  });
+  VG.setChoices([]);
+  setTimeout(() => {
+    VG.showModal({
+      emoji: '🐌🗺️🍪',
+      title: '藏在安静里的星星饼干！',
+      body: '催促和打断会让害羞的小蜗牛缩进壳里；而当你帮它把周围变安静、耐心等它慢慢说完，最珍贵的秘密地图就亮了起来！',
+      parentTip: '共读小问题：「为什么刚才点『快点催它』的时候，藏宝图反而看不到了？下次遇到说话慢慢的小朋友，我们可以像小声音收藏家一样怎么做呢？」',
+      actions: [
+        { label: '🔄 再听一次', onClick: startStory },
+        { label: '🏠 回到小种子绘本馆看星星！', cls: 'primary', href: '../index.html' },
+      ]
+    });
+  }, 1600);
+}
+
+function refreshChoices() {
+  if (M.won) return;
+  const items = [];
+  if (M.hiding) {
+    items.push({
+      label: '💛 轻声说：「别着急，我慢慢等你出来」',
+      cls: 'teal',
+      onClick: () => {
+        M.hiding = false;
+        document.getElementById('snailBody').setAttribute('visibility', 'visible');
+        if (quietCount() === 3) startQuietListening();
+        else {
+          document.getElementById('snailBubbleTxt').textContent = '谢谢你…还是有点吵…';
+          VG.toast('🐌 小蜗牛慢慢探出了小触角！');
+          refreshChoices();
+        }
+      }
+    });
+  } else {
+    if (quietCount() < 3) {
+      if (!M.quiet.drum) items.push({ label: '🤫 请敲鼓小熊小声点', onClick: () => shushStall('drum', 'waveDrum', 'quietDrum', '敲鼓小熊') });
+      if (!M.quiet.bell) items.push({ label: '🤫 请摇铃公鸡小声点', onClick: () => shushStall('bell', 'waveBell', 'quietBell', '摇铃公鸡') });
+      if (!M.quiet.horn) items.push({ label: '🤫 请喇叭青蛙小声点', onClick: () => shushStall('horn', 'waveHorn', 'quietHorn', '喇叭青蛙') });
+    }
+    // Always keep the tempting "Rush!" button so children actively practice restraint!
+    items.push({ label: '⏩ 快点说！打断催它！', cls: 'warn', onClick: rushSnail });
+  }
+  VG.setChoices(items);
+}
+
+function startStory() {
+  VG.cancelSequence();
+  M.quiet = { drum: false, bell: false, horn: false };
+  M.hiding = false; M.listening = false; M.listenPct = 0; M.clueStep = 0; M.won = false;
+  M.interactive = false;
+  M.snailX = -120; M.snailTargetX = -120;
+  document.getElementById('snail').setAttribute('visibility', 'hidden');
+  document.getElementById('snailBody').setAttribute('visibility', 'visible');
+  document.getElementById('treasureMap').setAttribute('visibility', 'hidden');
+  document.getElementById('snailBubble').setAttribute('visibility', 'hidden');
+  document.getElementById('snailBubbleTxt').textContent = '……太吵了听不见……';
+  [['waveDrum','quietDrum'],['waveBell','quietBell'],['waveHorn','quietHorn']].forEach(([w,q]) => {
+    document.getElementById(w).setAttribute('visibility', 'visible');
+    document.getElementById(q).setAttribute('visibility', 'hidden');
+  });
+  updateHud();
+
+  // Play 3-beat animated market opening film BEFORE showing shush/rush choices!
+  VG.playBeats([
+    {
+      who: '旁白', color: '#d85738', voice: 's6_b1', sfx: 'drum', minMs: 2800,
+      text: '周末的森林集市开张啦！敲鼓小熊咚咚敲起大鼓，摇铃公鸡叮铃铃晃起铜铃，青蛙还吹起了大喇叭！',
+      enter: () => {
+        setTimeout(() => VG.sfx('bell'), 850);
+        setTimeout(() => VG.sfx('horn'), 1700);
+      }
+    },
+    {
+      who: '旁白', color: '#2b8a88', voice: 's6_b2', minMs: 2600,
+      text: '就在这么热闹的集市中间，害羞的小蜗牛慢慢爬了出来，手里紧紧攥着一张珍贵的寻宝图。',
+      enter: () => {
+        document.getElementById('snail').setAttribute('visibility', 'visible');
+        M.snailTargetX = 800;
+      }
+    },
+    {
+      who: '小蜗牛', color: '#a86532', voice: 's6_b3', minMs: 2500,
+      text: '「那、那个……我想告诉你一个秘密……可是这里好吵呀，你听得见我说话吗？」',
+      enter: () => {
+        M.snailX = 800; M.snailTargetX = 800;
+        document.getElementById('snailBubble').setAttribute('visibility', 'visible');
+      }
+    }
+  ], () => {
+    M.interactive = true;
+    VG.say({
+      who: '旁白', color: '#d85738',
+      text: '小蜗牛的声音太轻了！试试点画面里吵闹的小摊请它们小声点，或者看看忍不住催它会发生什么吧。',
+    });
+    refreshChoices();
+  });
+}
+
+document.getElementById('stallDrum').addEventListener('click', () => shushStall('drum', 'waveDrum', 'quietDrum', '敲鼓小熊'));
+document.getElementById('stallBell').addEventListener('click', () => shushStall('bell', 'waveBell', 'quietBell', '摇铃公鸡'));
+document.getElementById('stallHorn').addEventListener('click', () => shushStall('horn', 'waveHorn', 'quietHorn', '喇叭青蛙'));
+
+VG.startLoop(document.getElementById('stage'), (t, f) => {
+  M.snailX += (M.snailTargetX - M.snailX) * 0.08;
+  // Noisy stalls bounce vigorously until shushed!
+  const bDrum = M.quiet.drum ? 0 : Math.abs(Math.sin(t * 14)) * 12;
+  const bBell = M.quiet.bell ? 0 : Math.sin(t * 18) * 10;
+  const bHorn = M.quiet.horn ? 0 : Math.abs(Math.sin(t * 12)) * 11;
+  document.getElementById('stallDrum').setAttribute('transform', `translate(275 ${(495 - bDrum).toFixed(1)})`);
+  document.getElementById('stallBell').setAttribute('transform', `translate(${(800 + bBell).toFixed(1)} 345)`);
+  document.getElementById('stallHorn').setAttribute('transform', `translate(1325 ${(495 - bHorn).toFixed(1)})`);
+  document.getElementById('snail').setAttribute('transform', `translate(${M.snailX.toFixed(1)} ${(638 + Math.sin(t * 2.5) * 2).toFixed(1)})`);
+
+  // Calm listening progress fills over ~5.5 seconds of patience!
+  if (M.listening && !M.hiding && !M.won) {
+    M.listenPct = Math.min(100, M.listenPct + 1.45);
+    updateHud();
+    if (M.clueStep === 1 && M.listenPct >= 52) {
+      M.clueStep = 2;
+      document.getElementById('snailBubbleTxt').textContent = '大榕树左边第三个树洞…';
+      VG.say({
+        who: '小蜗牛', color: '#a86532',
+        text: '「在大榕树左边的第三个树洞里，藏着我给朋友准备的星星饼干！」',
+        voice: 's6_clue2'
+      });
+    }
+    if (M.listenPct >= 100) finishListen();
+  }
+});
+
+document.getElementById('muteBtn').addEventListener('click', e => VG.toggleMute(e.currentTarget));
+document.getElementById('resetBtn').addEventListener('click', () => { VG.hideModal(); startStory(); });
+
+VG.showModal({
+  emoji: '🐌🤫🗺️',
+  title: 'Story 06 · 声音收藏家',
+  body: '热闹的剪纸集市里，害羞的小蜗牛藏着一张神秘寻宝图，但它说话又轻又慢。你能不能忍住不催它，帮它把周围变安静，听完它的秘密呢？',
+  actions: [{ label: '▶ 走进热闹集市', cls: 'primary', onClick: startStory }]
+});
+</script>
+</body>
+</html>

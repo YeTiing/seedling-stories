@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>不会飞的羽毛 · 小种子互动绘本</title>
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body class="story-body">
+<div class="stage-wrap">
+  <div class="top-nav">
+    <div class="group">
+      <a class="pill-btn" href="../index.html">🏠 返回绘本馆</a>
+      <button class="pill-btn" id="resetBtn">🔄 重新开跑</button>
+    </div>
+    <div class="hud-status">
+      <span id="stageTxt">🏁 赛道进度：起点</span>
+      <span style="opacity:.4">|</span>
+      <span id="skillTxt">✨ 已发现天赋：0 / 2</span>
+    </div>
+    <div class="group">
+      <button class="pill-btn" id="muteBtn">🔊 声音开</button>
+    </div>
+  </div>
+
+  <div class="pop-toast" id="popToast"></div>
+
+  <svg id="stage" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+    <!-- Sky Layer -->
+    <rect width="1600" height="470" fill="#8fd3f4"/>
+    <!-- Ocean Layer -->
+    <rect y="470" width="1600" height="430" fill="#2374ab"/>
+    <path d="M0 470 Q200 450 400 470 T800 470 T1200 470 T1600 470 L1600 500 L0 500 Z" fill="#469ad1"/>
+
+    <!-- Fluffy Clouds (Upper Airway) -->
+    <g id="clouds" fill="#fffdf7" filter="url(#paperSoft)">
+      <ellipse cx="330" cy="215" rx="95" ry="42"/><ellipse cx="395" cy="210" rx="68" ry="34"/>
+      <ellipse cx="780" cy="180" rx="110" ry="44"/><ellipse cx="865" cy="175" rx="72" ry="34"/>
+      <ellipse cx="1210" cy="205" rx="95" ry="38"/>
+    </g>
+
+    <!-- Snowy Starting Cliff & Sparkling Ice Slide (Left to Center) -->
+    <g filter="url(#paper)">
+      <path d="M0 365 L260 365 Q410 370 570 490 L570 535 L0 535 Z" fill="#eff8ff"/>
+      <path d="M250 372 Q405 380 562 492" fill="none" stroke="#a6e3ff" stroke-width="18" stroke-linecap="round"/>
+      <!-- Finish Ice Island (Right) -->
+      <path d="M1160 480 Q1350 455 1600 465 L1600 570 L1145 570 Z" fill="#eff8ff"/>
+    </g>
+
+    <!-- Rainbow Finish Arch (Right) -->
+    <g transform="translate(1415 468)" filter="url(#paper)">
+      <path d="M-95 0 A95 95 0 0 1 95 0" fill="none" stroke="#ff595e" stroke-width="14"/>
+      <path d="M-81 0 A81 81 0 0 1 81 0" fill="none" stroke="#ffca3a" stroke-width="14"/>
+      <path d="M-67 0 A67 67 0 0 1 67 0" fill="none" stroke="#8ac926" stroke-width="14"/>
+      <path d="M-53 0 A53 53 0 0 1 53 0" fill="none" stroke="#1982c4" stroke-width="14"/>
+      <text x="0" y="-108" text-anchor="middle" font-size="26" font-weight="900" fill="#fff7d6">🏁 彩虹终点</text>
+    </g>
+
+    <!-- HOTSPOT 1: Ice Slide Discovery -->
+    <g id="spotSlide" class="hotspot" transform="translate(435 420)">
+      <circle cx="0" cy="0" r="56" fill="#7ce8ff" opacity="0.32"/>
+      <circle cx="0" cy="0" r="42" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="9 6"/>
+      <text x="0" y="-52" text-anchor="middle" font-size="24" font-weight="900" fill="#133d5c">❄️ 点这里：发现冰滑梯！</text>
+    </g>
+
+    <!-- HOTSPOT 2: Underwater Ice Tunnel -->
+    <g id="spotDive" class="hotspot" visibility="hidden" transform="translate(860 615)">
+      <path d="M-210 -25 Q0 45 210 -25" fill="none" stroke="#7ce8ff" stroke-width="42" stroke-linecap="round" opacity="0.32"/>
+      <path d="M-190 -20 Q0 38 190 -20" fill="none" stroke="#d9f7ff" stroke-width="6" stroke-dasharray="14 10"/>
+      <circle cx="0" cy="18" r="46" fill="#7ce8ff" opacity="0.35"/>
+      <text x="0" y="-38" text-anchor="middle" font-size="24" font-weight="900" fill="#fff9d6">🌊 点这里：潜进海底冰洞抄近路！</text>
+    </g>
+
+    <!-- HOTSPOT 3: Eagle's Fallen Rainbow Parcel -->
+    <g id="spotParcel" class="hotspot" visibility="hidden" transform="translate(1245 365)">
+      <circle cx="0" cy="0" r="56" fill="#ffe066" opacity="0.35"/>
+      <rect x="-32" y="-26" width="64" height="52" rx="8" fill="#ffbe0b" stroke="#8c4f00" stroke-width="4"/>
+      <line x1="0" y1="-26" x2="0" y2="26" stroke="#e03a3e" stroke-width="10"/>
+      <line x1="-32" y1="0" x2="32" y2="0" stroke="#e03a3e" stroke-width="10"/>
+      <text x="0" y="-56" text-anchor="middle" font-size="24" font-weight="900" fill="#fff9d6">🎁 快点接住老鹰掉落的包裹！</text>
+    </g>
+
+    <!-- Eagle Rival -->
+    <g id="eagle" transform="translate(460 190)" filter="url(#paper)">
+      <path d="M-90 -18 Q-30 -62 0 -10 Q35 -62 95 -18 Q40 16 0 12 Q-40 16 -90 -18 Z" fill="#6b4226"/>
+      <circle cx="28" cy="-8" r="22" fill="#fffaf0"/>
+      <polygon points="46,-14 68,-6 46,4" fill="#f4a62a"/>
+      <circle cx="34" cy="-12" r="4.5" fill="#22140c"/>
+      <!-- Parcel held initially -->
+      <rect id="eagleParcel" x="-12" y="16" width="32" height="24" rx="4" fill="#ffbe0b" stroke="#8c4f00" stroke-width="3"/>
+    </g>
+
+    <!-- Little Penguin Protagonist -->
+    <g id="penguin" transform="translate(180 325)" filter="url(#paper)">
+      <!-- Body (rotates horizontally when belly-sliding / diving!) -->
+      <g id="pengBody">
+        <ellipse cx="0" cy="8" rx="44" ry="56" fill="#23314a"/>
+        <ellipse cx="8" cy="14" rx="30" ry="42" fill="#fffdf7"/>
+        <!-- Short adorable wings -->
+        <ellipse id="wingL" cx="-36" cy="8" rx="14" ry="26" fill="#1b263b" transform="rotate(20 -36 8)"/>
+        <ellipse id="wingR" cx="32" cy="8" rx="14" ry="24" fill="#1b263b" transform="rotate(-20 32 8)"/>
+        <!-- Face -->
+        <circle cx="14" cy="-22" r="8" fill="#fff"/><circle cx="16" cy="-22" r="4" fill="#111"/>
+        <polygon points="34,-24 62,-16 34,-8" fill="#ff9f1c"/>
+        <!-- Red scarf -->
+        <path d="M-26 -4 Q6 8 34 -4 L30 10 Q6 20 -26 10 Z" fill="#e64833"/>
+        <!-- Orange feet -->
+        <ellipse cx="-14" cy="62" rx="16" ry="8" fill="#ff9f1c"/>
+        <ellipse cx="18" cy="62" rx="16" ry="8" fill="#ff9f1c"/>
+      </g>
+      <!-- Carried rescued parcel -->
+      <g id="pengParcel" visibility="hidden" transform="translate(36 -44)">
+        <rect x="-20" y="-16" width="40" height="32" rx="5" fill="#ffbe0b" stroke="#8c4f00" stroke-width="3"/>
+        <line x1="0" y1="-16" x2="0" y2="16" stroke="#e03a3e" stroke-width="6"/>
+      </g>
+    </g>
+
+    <rect width="1600" height="900" fill="url(#vgVignette)" pointer-events="none"/>
+  </svg>
+
+  <div class="story-dock">
+    <div class="speech-card">
+      <div class="speaker-tag" id="speakerTag">旁白</div>
+      <div class="speech-text" id="speechText">点「开始比赛」，帮不会飞的小企鹅找到自己的赛道吧！</div>
+    </div>
+    <div class="choices-row" id="choicesRow"></div>
+  </div>
+
+  <div class="modal-mask" id="modalMask">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+</div>
+
+<script src="../shared/engine.js"></script>
+<script>
+'use strict';
+
+const P = {
+  stage: 0, // 0=start, 1=slid, 2=dived, 3=won
+  px: 180, py: 325, targetX: 180, targetY: 325, angle: 0,
+  eagleX: 250, eagleY: 220, eagleTargetX: 250, eagleTargetY: 220,
+  flapping: 0,
+  skills: 0,
+  interactive: false,
+};
+
+function updateHud() {
+  const names = ['起点山崖', '冰滑梯冲刺！', '海底冰洞潜行！', '彩虹终点冠军！'];
+  document.getElementById('stageTxt').textContent = `🏁 赛道进度：${names[P.stage]}`;
+  document.getElementById('skillTxt').textContent = `✨ 已发现天赋：${P.skills} / 2`;
+}
+
+function tryFlap() {
+  P.flapping = 1.2;
+  VG.sfx('boing');
+  VG.toast('☁️ 扑棱扑棱——掉进软绵绵的棉花云里啦！');
+  VG.say({
+    who: '小企鹅', color: '#2b78a8',
+    text: '「扑棱扑棱——哎哟！我的短翅膀还是飞不起来，一头栽进棉花云里啦！不过别急，快看看脚下闪光的地方！」',
+    voice: 's4_flap'
+  });
+}
+
+function doSlide() {
+  if (!P.interactive || P.stage !== 0) return;
+  P.stage = 1;
+  P.skills = 1;
+  P.targetX = 595; P.targetY = 472; P.angle = 72;
+  P.eagleTargetX = 860; P.eagleTargetY = 185;
+  document.getElementById('spotSlide').setAttribute('visibility', 'hidden');
+  document.getElementById('spotDive').setAttribute('visibility', 'visible');
+  VG.sfx('whoosh');
+  VG.toast('🛷 解锁绝技：圆肚皮极速滑冰！');
+  VG.say({
+    who: '小企鹅', color: '#2b78a8',
+    text: '「哇，发现了一条亮晶晶的冰滑梯！原来用圆滚滚的肚皮滑冰，我比谁都快呀！嗖——！前面是大海，快点海底冰洞！」',
+    voice: 's4_slide'
+  });
+  updateHud();
+  refreshChoices();
+}
+
+function doDive() {
+  if (!P.interactive || P.stage !== 1) return;
+  P.stage = 2;
+  P.skills = 2;
+  P.targetX = 1130; P.targetY = 505; P.angle = 76;
+  P.eagleTargetX = 1180; P.eagleTargetY = 175;
+  document.getElementById('spotDive').setAttribute('visibility', 'hidden');
+  document.getElementById('eagleParcel').setAttribute('visibility', 'hidden');
+  document.getElementById('spotParcel').setAttribute('visibility', 'visible');
+  VG.sfx('sparkle');
+  VG.toast('🌊 解锁绝技：深海高速俯冲！');
+  VG.say({
+    who: '小企鹅', color: '#2b78a8',
+    text: '「扑通一声潜进海底冰洞，我像小鱼一样冲出来了！呀，大风把老鹰的彩虹包裹吹掉了，快点空中掉落的包裹接住它！」',
+    voice: 's4_dive'
+  });
+  updateHud();
+  refreshChoices();
+}
+
+function doCatchAndWin() {
+  if (!P.interactive || P.stage !== 2) return;
+  P.stage = 3;
+  P.targetX = 1410; P.targetY = 415; P.angle = 0;
+  P.eagleTargetX = 1320; P.eagleTargetY = 260;
+  document.getElementById('spotParcel').setAttribute('visibility', 'hidden');
+  document.getElementById('pengParcel').setAttribute('visibility', 'visible');
+  VG.sfx('fanfare');
+  VG.markDone('penguin-wings', '冰海飞侠小企鹅');
+  VG.say({
+    who: '旁白', color: '#d85738',
+    text: '小企鹅一个帅气的冰面滑行稳稳接住包裹，和感动的老鹰一起冲过了彩虹终点！原来不会飞，也能当最酷的快递冠军！',
+    voice: 's4_win'
+  });
+  updateHud();
+  VG.setChoices([]);
+  setTimeout(() => {
+    VG.showModal({
+      emoji: '🐧🏆🌈',
+      title: '属于自己的冠军赛道！',
+      body: '小企鹅的短翅膀虽然飞不上云端，但变成了最棒的「冰面滑板」和「海底船桨」！老鹰还专门来向小企鹅请教怎么潜水呢！',
+      parentTip: '共读小问题：「老鹰擅长在天上飞，小企鹅擅长滑冰和潜水。你觉得自己身上有哪些像小企鹅一样特别棒的小本领呢？」',
+      actions: [
+        { label: '🔄 再滑一次', onClick: startStory },
+        { label: '❤️ 下一本：说「不」的小斗篷', cls: 'primary', href: 'say-no-cape.html' },
+        { label: '🏠 回绘本馆', href: '../index.html' },
+      ]
+    });
+  }, 1550);
+}
+
+function refreshChoices() {
+  const items = [];
+  if (P.stage < 3) {
+    items.push({ label: '🪶 硬学老鹰猛扇翅膀', onClick: tryFlap });
+  }
+  if (P.stage === 0) items.push({ label: '❄️ 试试圆肚皮滑冰！', cls: 'teal', onClick: doSlide });
+  if (P.stage === 1) items.push({ label: '🌊 潜进海底冰洞抄近路！', cls: 'teal', onClick: doDive });
+  if (P.stage === 2) items.push({ label: '🎁 冰面冲刺接住老鹰包裹！', cls: 'primary', onClick: doCatchAndWin });
+  VG.setChoices(items);
+}
+
+function startStory() {
+  VG.cancelSequence();
+  P.stage = 0; P.skills = 0; P.flapping = 0; P.interactive = false;
+  P.px = 80; P.py = 325; P.targetX = 180; P.targetY = 325; P.angle = 0;
+  P.eagleX = 250; P.eagleY = 225; P.eagleTargetX = 250; P.eagleTargetY = 225;
+  document.getElementById('spotSlide').setAttribute('visibility', 'hidden');
+  document.getElementById('spotDive').setAttribute('visibility', 'hidden');
+  document.getElementById('spotParcel').setAttribute('visibility', 'hidden');
+  document.getElementById('eagleParcel').setAttribute('visibility', 'visible');
+  document.getElementById('pengParcel').setAttribute('visibility', 'hidden');
+  updateHud();
+
+  // Play 3-beat animated race opening film BEFORE revealing choices!
+  VG.playBeats([
+    {
+      who: '旁白', color: '#d85738', voice: 's4_b1', sfx: 'fanfare', minMs: 2600,
+      text: '一年一度的彩虹快递大赛开始啦！谁能把彩虹包裹安全送到对岸的彩虹拱门，就是今天的快递冠军！',
+      enter: () => { P.targetX = 180; }
+    },
+    {
+      who: '大老鹰', color: '#6b4226', voice: 's4_b2', sfx: 'whoosh', minMs: 2500,
+      text: '「哈哈，看我的大翅膀！我先从高空云道飞过去啦，小企鹅，你在后面慢慢追吧！」',
+      enter: () => { P.eagleTargetX = 620; P.eagleTargetY = 175; }
+    },
+    {
+      who: '小企鹅', color: '#2b78a8', voice: 's4_b3', sfx: 'boing', minMs: 2500,
+      text: '「等等我！我也来起飞——扑棱扑棱——哎哟！我的翅膀太短飞不起来呀！怎么办呢？」',
+      enter: () => { P.flapping = 2.0; }
+    }
+  ], () => {
+    P.interactive = true;
+    document.getElementById('spotSlide').setAttribute('visibility', 'visible');
+    VG.sfx('sparkle');
+    VG.say({
+      who: '旁白', color: '#d85738',
+      text: '飞不上天也没关系！快看看脚下闪光的地方——点一点冰滑梯，或者试试下方按钮！',
+    });
+    refreshChoices();
+  });
+}
+
+document.getElementById('spotSlide').addEventListener('click', doSlide);
+document.getElementById('spotDive').addEventListener('click', doDive);
+document.getElementById('spotParcel').addEventListener('click', doCatchAndWin);
+
+VG.startLoop(document.getElementById('stage'), (t, f) => {
+  P.px += (P.targetX - P.px) * 0.22;
+  P.py += (P.targetY - P.py) * 0.22;
+  P.eagleX += (P.eagleTargetX - P.eagleX) * 0.12;
+  P.eagleY += (P.eagleTargetY - P.eagleY) * 0.12;
+  if (P.flapping > 0) P.flapping = Math.max(0, P.flapping - 1 / 12);
+  const hop = P.flapping > 0 ? -Math.sin(P.flapping * 12) * 32 : Math.sin(t * 4) * 4;
+  document.getElementById('penguin').setAttribute('transform', `translate(${P.px.toFixed(1)} ${(P.py + hop).toFixed(1)})`);
+  document.getElementById('pengBody').setAttribute('transform', `rotate(${P.angle})`);
+  const wRot = P.flapping > 0 ? Math.sin(t * 32) * 55 : 0;
+  document.getElementById('wingL').setAttribute('transform', `rotate(${(20 + wRot).toFixed(1)} -36 8)`);
+  document.getElementById('wingR').setAttribute('transform', `rotate(${(-20 - wRot).toFixed(1)} 32 8)`);
+
+  document.getElementById('eagle').setAttribute('transform', `translate(${(P.eagleX + Math.sin(t * 2) * 24).toFixed(1)} ${(P.eagleY + Math.sin(t * 3.5) * 14).toFixed(1)})`);
+  if (P.stage === 2) {
+    document.getElementById('spotParcel').setAttribute('transform', `translate(1245 ${(340 + Math.sin(t * 4) * 28).toFixed(1)})`);
+  }
+});
+
+document.getElementById('muteBtn').addEventListener('click', e => VG.toggleMute(e.currentTarget));
+document.getElementById('resetBtn').addEventListener('click', () => { VG.hideModal(); startStory(); });
+
+VG.showModal({
+  emoji: '🐧❄️🌊',
+  title: 'Story 04 · 不会飞的羽毛',
+  body: '天空学院的彩虹快递大赛开跑啦！小企鹅翅膀太短飞不上云端，试试看——是硬学老鹰扇翅膀，还是在地图里探索只属于自己的神奇路线？',
+  actions: [{ label: '▶ 站上起跑线', cls: 'primary', onClick: startStory }]
+});
+</script>
+</body>
+</html>

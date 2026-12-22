@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>说「不」的小斗篷 · 小种子互动绘本</title>
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body class="story-body">
+<div class="stage-wrap">
+  <div class="top-nav">
+    <div class="group">
+      <a class="pill-btn" href="../index.html">🏠 返回绘本馆</a>
+      <button class="pill-btn" id="resetBtn">🔄 重玩</button>
+    </div>
+    <div class="hud-status">
+      <span id="roundTxt">🌿 第 1 / 3 幕</span>
+      <span style="opacity:.4">|</span>
+      <span id="heartTxt">❤️ 绒毛爱心：饱满开心</span>
+    </div>
+    <div class="group">
+      <button class="pill-btn" id="muteBtn">🔊 声音开</button>
+    </div>
+  </div>
+
+  <div class="pop-toast" id="popToast"></div>
+
+  <svg id="stage" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+    <!-- Dynamic Mood Sky -->
+    <rect id="moodSky" width="1600" height="900" fill="#fce4b8"/>
+    <circle id="moodSun" cx="1340" cy="160" r="68" fill="#ffd966"/>
+
+    <!-- Meadow Hills -->
+    <path d="M0 570 Q420 500 840 575 T1600 545 L1600 900 L0 900 Z" fill="#8cc46e" filter="url(#paper)"/>
+    <path d="M0 675 Q680 620 1600 680 L1600 900 L0 900 Z" fill="#72ad55" filter="url(#paper)"/>
+
+    <!-- Playground Swing Set (Background Right) -->
+    <g transform="translate(1155 430)" filter="url(#paper)">
+      <line x1="-115" y1="210" x2="-70" y2="-40" stroke="#85522f" stroke-width="16" stroke-linecap="round"/>
+      <line x1="115" y1="210" x2="70" y2="-40" stroke="#85522f" stroke-width="16" stroke-linecap="round"/>
+      <line x1="-88" y1="-40" x2="88" y2="-40" stroke="#704223" stroke-width="18" stroke-linecap="round"/>
+      <line x1="-30" y1="-40" x2="-30" y2="115" stroke="#d9b784" stroke-width="5"/>
+      <line x1="30" y1="-40" x2="30" y2="115" stroke="#d9b784" stroke-width="5"/>
+      <rect x="-42" y="112" width="84" height="14" rx="5" fill="#d85738"/>
+    </g>
+
+    <!-- LIVING MOOD HEART INDICATOR (Top-Left Floating Paper Heart!) -->
+    <g id="moodHeart" transform="translate(260 225)" filter="url(#paper)">
+      <circle id="heartAura" cx="0" cy="10" r="88" fill="#ff9eb5" opacity="0.28"/>
+      <path id="heartPath" d="M0 -24 C0 -64 -68 -64 -68 -16 C-68 28 0 64 0 64 C0 64 68 28 68 -16 C68 -64 0 -64 0 -24 Z"
+            fill="#ff5c77" stroke="#fffaf0" stroke-width="7"/>
+      <text id="heartLabel" x="0" y="98" text-anchor="middle" font-size="22" font-weight="900" fill="#5e3422">小绵羊的心情</text>
+    </g>
+
+    <!-- Little Sheep with the "Say-No" Red Cape -->
+    <g id="sheep" transform="translate(520 565)" filter="url(#paper)">
+      <!-- Glowing Aura when Cape activates -->
+      <ellipse id="capeGlow" cx="-20" cy="10" rx="125" ry="105" fill="#ffe066" opacity="0" />
+      <!-- The Red Say-No Cape -->
+      <path id="redCape" d="M-24 -20 Q-120 12 -135 82 L-10 66 Z" fill="#df4b38" stroke="#9e2618" stroke-width="4"/>
+      <!-- Fluffy Wool Body -->
+      <circle cx="0" cy="18" r="64" fill="#fffaf2"/>
+      <circle cx="-48" cy="14" r="36" fill="#fffaf2"/>
+      <circle cx="48" cy="14" r="36" fill="#fffaf2"/>
+      <circle cx="-26" cy="-34" r="34" fill="#fffaf2"/>
+      <circle cx="24" cy="-34" r="34" fill="#fffaf2"/>
+      <!-- Head -->
+      <ellipse cx="48" cy="-14" rx="40" ry="34" fill="#f3d2b3"/>
+      <ellipse cx="22" cy="-34" rx="18" ry="10" fill="#e6be98" transform="rotate(-25 22 -34)"/>
+      <circle cx="62" cy="-18" r="6" fill="#2b180d"/>
+      <circle cx="64" cy="-20" r="2" fill="#fff"/>
+      <path id="sheepMouth" d="M52 2 Q62 12 72 2" fill="none" stroke="#5c3520" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Legs -->
+      <rect x="-32" y="72" width="14" height="36" rx="6" fill="#6b4b38"/>
+      <rect x="24" y="72" width="14" height="36" rx="6" fill="#6b4b38"/>
+      <!-- Prop held by sheep (crayons / lunchbox) -->
+      <g id="propBox" transform="translate(86 24)">
+        <rect x="-26" y="-22" width="52" height="44" rx="6" fill="#ffe066" stroke="#a66f14" stroke-width="3.5"/>
+        <rect x="-18" y="-12" width="8" height="24" fill="#e84a5f"/>
+        <rect x="-6" y="-12" width="8" height="24" fill="#3da5a3"/>
+        <rect x="6" y="-12" width="8" height="24" fill="#4f8cc9"/>
+      </g>
+    </g>
+
+    <!-- Pushy Big Wolf (Right) -->
+    <g id="wolf" transform="translate(1030 545)" filter="url(#paper)">
+      <path d="M55 60 Q140 40 130 -20 Q95 -10 60 35 Z" fill="#697585"/>
+      <ellipse cx="0" cy="36" rx="64" ry="80" fill="#778496"/>
+      <ellipse cx="-12" cy="48" rx="38" ry="54" fill="#d3dbe6"/>
+      <!-- Wolf Head -->
+      <polygon points="-58,-48 48,-48 38,8 -85,-12" fill="#778496"/>
+      <polygon points="-42,-48 -46,-98 -12,-52" fill="#697585"/>
+      <polygon points="10,-48 26,-98 40,-48" fill="#697585"/>
+      <circle cx="-82" cy="-12" r="9" fill="#232830"/>
+      <circle cx="-26" cy="-26" r="6.5" fill="#ffe066"/>
+      <circle cx="-28" cy="-26" r="3" fill="#1d2229"/>
+      <!-- Grasping paw -->
+      <path d="M-45 12 L-108 -6" stroke="#697585" stroke-width="18" stroke-linecap="round"/>
+    </g>
+
+    <!-- Kind Little Bunny (Arrives as True Friend in Finale!) -->
+    <g id="friendBunny" transform="translate(960 570)" visibility="hidden" filter="url(#paper)">
+      <ellipse cx="-16" cy="-94" rx="14" ry="48" fill="#fffaf2" stroke="#cbbba8" stroke-width="3"/>
+      <ellipse cx="16" cy="-94" rx="14" ry="48" fill="#fffaf2" stroke="#cbbba8" stroke-width="3"/>
+      <ellipse cx="-16" cy="-90" rx="7" ry="30" fill="#f7b2be"/>
+      <ellipse cx="16" cy="-90" rx="7" ry="30" fill="#f7b2be"/>
+      <ellipse cx="0" cy="34" rx="46" ry="56" fill="#fffaf2"/>
+      <circle cx="0" cy="-24" r="42" fill="#fffaf2"/>
+      <circle cx="-16" cy="-28" r="5.5" fill="#2b180d"/>
+      <circle cx="16" cy="-28" r="5.5" fill="#2b180d"/>
+      <path d="M-10 -6 Q0 5 10 -6" fill="none" stroke="#6b4b43" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Shared flower -->
+      <circle cx="-54" cy="14" r="14" fill="#ff758f"/><circle cx="-54" cy="14" r="6" fill="#ffe066"/>
+    </g>
+
+    <rect width="1600" height="900" fill="url(#vgVignette)" pointer-events="none"/>
+  </svg>
+
+  <div class="story-dock">
+    <div class="speech-card">
+      <div class="speaker-tag" id="speakerTag">旁白</div>
+      <div class="speech-text" id="speechText">点「开始故事」，帮小绵羊守护心里的绒毛爱心！</div>
+    </div>
+    <div class="choices-row" id="choicesRow"></div>
+  </div>
+
+  <div class="modal-mask" id="modalMask">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+</div>
+
+<script src="../shared/engine.js"></script>
+<script>
+'use strict';
+
+const ROUNDS = [
+  {
+    q: '「喂小绵羊！如果你是我最好的朋友，就把你刚买的新彩笔全送给我吧！」',
+    voice: 's5_q1',
+    giveLabel: '😟 怕他生气，把新彩笔全送出去',
+    braveLabel: '🦸 披上小斗篷：「可以借你画 5 分钟，不能送给你！」',
+  },
+  {
+    q: '「嘿，把你的草莓午饭也全给我吃吧！好朋友怎么能这么小气呢？」',
+    voice: 's5_q2',
+    giveLabel: '😟 忍着肚子饿，把午饭全给他',
+    braveLabel: '🦸 礼貌说不：「我也饿啦，只能分你一颗草莓！」',
+  },
+  {
+    q: '「秋千也让我一个人荡一整天！不答应的话，我就不跟你玩啦！」',
+    voice: 's5_q3',
+    giveLabel: '😟 委屈退到一边看他荡一整天',
+    braveLabel: '🦸 坚定拒绝：「好朋友要轮流玩！不轮流我就不玩了！」',
+  },
+];
+
+const C = {
+  round: 0,
+  heart: 80, // 20..100
+  braveCount: 0,
+  capePower: false,
+  done: false,
+  sheepX: 520, sheepTargetX: 520,
+  wolfX: 1030, wolfTargetX: 1030,
+};
+
+function updateVisualMood() {
+  const scale = 0.45 + (C.heart / 100) * 0.7;
+  document.getElementById('moodHeart').setAttribute('transform', `translate(260 225) scale(${scale.toFixed(2)})`);
+  const hp = document.getElementById('heartPath');
+  const sky = document.getElementById('moodSky');
+  const mouth = document.getElementById('sheepMouth');
+
+  if (C.heart <= 45) {
+    hp.setAttribute('fill', '#9aa3b2');
+    sky.setAttribute('fill', '#b8c2cf');
+    mouth.setAttribute('d', 'M52 10 Q62 0 72 10');
+    document.getElementById('heartTxt').textContent = '🩶 绒毛爱心：又小又委屈…';
+  } else if (C.heart >= 95) {
+    hp.setAttribute('fill', '#ff4d6d');
+    sky.setAttribute('fill', '#ffe7b3');
+    mouth.setAttribute('d', 'M50 0 Q62 15 74 0');
+    document.getElementById('heartTxt').textContent = '💖 绒毛爱心：闪闪发光！';
+  } else {
+    hp.setAttribute('fill', '#ff6b86');
+    sky.setAttribute('fill', '#fce4b8');
+    mouth.setAttribute('d', 'M52 2 Q62 12 72 2');
+    document.getElementById('heartTxt').textContent = '❤️ 绒毛爱心：温暖舒心';
+  }
+  document.getElementById('capeGlow').setAttribute('opacity', C.capePower ? '0.45' : '0');
+  document.getElementById('roundTxt').textContent = C.done ? '🌈 真朋友上线！' : `🌿 第 ${C.round + 1} / 3 幕`;
+}
+
+function showRound(idx) {
+  C.round = idx;
+  C.capePower = false;
+  updateVisualMood();
+  const r = ROUNDS[idx];
+  VG.say({ who: '大灰狼', color: '#5c697a', text: r.q, voice: r.voice });
+  VG.setChoices([
+    { label: r.giveLabel, onClick: () => pickGiveIn() },
+    { label: r.braveLabel, cls: 'primary', onClick: () => pickBrave() },
+  ]);
+}
+
+function pickGiveIn() {
+  C.heart = Math.max(25, C.heart - 32);
+  C.capePower = false;
+  updateVisualMood();
+  VG.sfx('sad');
+  VG.toast('🩶 绒毛爱心变小了，天也变阴了……');
+  VG.say({
+    who: '小绵羊', color: '#8f6b50',
+    text: '「好吧……虽然我也很想要，但我怕他不跟我玩……可是我的心怎么越来越小、越来越委屈，大灰狼还要得更多了？」',
+    voice: 's5_givein'
+  });
+  VG.setChoices([
+    {
+      label: C.round < 2 ? '👉 看看大灰狼下一步要什么…' : '🦸 够了！披上说「不」小斗篷试试！',
+      cls: C.round < 2 ? '' : 'primary',
+      onClick: () => C.round < 2 ? showRound(C.round + 1) : pickBrave()
+    },
+    { label: '⏪ 撤回刚才那步，试着礼貌说「不」', cls: 'teal', onClick: () => showRound(C.round) }
+  ]);
+}
+
+function pickBrave() {
+  C.heart = Math.min(100, C.heart + 28);
+  C.braveCount++;
+  C.capePower = true;
+  updateVisualMood();
+  VG.sfx('sparkle');
+  VG.toast('🦸 说「不」小斗篷亮起来了！');
+  VG.say({
+    who: '小绵羊', color: '#d85738',
+    text: '「不可以哦！好朋友不是单方面全给你，而是互相尊重、一起轮流分享！」大灰狼嘀咕了一声，不敢再欺负人了！',
+    voice: 's5_brave'
+  });
+
+  if (C.round < 2 && C.braveCount < 2) {
+    VG.setChoices([
+      { label: '✨ 看看下一幕会发生什么', cls: 'teal', onClick: () => showRound(C.round + 1) }
+    ]);
+  } else {
+    VG.setChoices([
+      { label: '🌈 看看谁向小绵羊跑过来了！', cls: 'primary', onClick: finishStory }
+    ]);
+  }
+}
+
+function finishStory() {
+  C.done = true;
+  C.heart = 100;
+  C.capePower = true;
+  document.getElementById('wolf').setAttribute('visibility', 'hidden');
+  document.getElementById('friendBunny').setAttribute('visibility', 'visible');
+  updateVisualMood();
+  VG.sfx('fanfare');
+  VG.markDone('say-no-cape', '边界守护小斗篷');
+  VG.say({
+    who: '旁白', color: '#d85738',
+    text: '只想占便宜的大灰狼灰溜溜地走了！温柔的小兔子拿着小花跑过来：「小绵羊，我们一起轮流荡秋千、一起画画好吗？」',
+    voice: 's5_win'
+  });
+  VG.setChoices([]);
+  setTimeout(() => {
+    VG.showModal({
+      emoji: '🦸‍♀️❤️🐰',
+      title: '闪闪发光的「说不」小斗篷！',
+      body: '原来勇敢而礼貌地说出自己的想法，并不会赶走真正的朋友——走掉的只是想占便宜的人，留下来的才是愿意和你轮流荡秋千的真朋友！',
+      parentTip: '共读小问题：「刚才委屈答应大灰狼的时候，小绵羊的爱心变成了什么颜色？如果以后有人说『不给我就不是好朋友』，我们可以怎么礼貌回答呢？」',
+      actions: [
+        { label: '🔄 再玩一次', onClick: startStory },
+        { label: '🐌 下一本：声音收藏家', cls: 'primary', href: 'sound-collector.html' },
+        { label: '🏠 回绘本馆', href: '../index.html' },
+      ]
+    });
+  }, 1550);
+}
+
+function startStory() {
+  VG.cancelSequence();
+  C.round = 0; C.heart = 80; C.braveCount = 0; C.capePower = false; C.done = false;
+  C.sheepX = -140; C.sheepTargetX = 520;
+  C.wolfX = 1780; C.wolfTargetX = 1780;
+  document.getElementById('wolf').setAttribute('visibility', 'visible');
+  document.getElementById('friendBunny').setAttribute('visibility', 'hidden');
+  updateVisualMood();
+
+  // Play 2-beat animated story intro BEFORE Wolf's demand & choices appear!
+  VG.playBeats([
+    {
+      who: '旁白', color: '#d85738', voice: 's5_b1', sfx: 'chime', minMs: 2600,
+      text: '阳光暖洋洋的草地上，小绵羊抱着刚买的新彩笔盒开心极了，它心里那颗绒毛爱心也扑通扑通闪着光。',
+      enter: () => { C.sheepTargetX = 520; }
+    },
+    {
+      who: '旁白', color: '#5c697a', voice: 's5_b2', sfx: 'step', minMs: 2500,
+      text: '这时候，大灰狼笑眯眯地大步走了过来，眼睛直勾勾地盯着小绵羊手里的新彩笔。',
+      enter: () => { C.wolfTargetX = 1030; }
+    }
+  ], () => {
+    C.sheepX = 520; C.wolfX = 1030;
+    showRound(0);
+  });
+}
+
+VG.startLoop(document.getElementById('stage'), (t, f) => {
+  C.sheepX += (C.sheepTargetX - C.sheepX) * 0.14;
+  C.wolfX += (C.wolfTargetX - C.wolfX) * 0.14;
+  const sBob = Math.sin(t * 3.8) * 4;
+  document.getElementById('sheep').setAttribute('transform', `translate(${(C.sheepX + VG.jit(f, 1) * 1.2).toFixed(1)} ${(565 + sBob).toFixed(1)})`);
+  const capeWave = C.capePower ? Math.sin(t * 10) * 10 : Math.sin(t * 2) * 2;
+  document.getElementById('redCape').setAttribute('d', `M-24 -20 Q-120 ${(12 + capeWave).toFixed(1)} -135 ${(82 - capeWave).toFixed(1)} L-10 66 Z`);
+  document.getElementById('wolf').setAttribute('transform', `translate(${(C.wolfX + Math.sin(t * 2.5) * 8).toFixed(1)} ${(545 + VG.jit(f, 2) * 1.2).toFixed(1)})`);
+  if (C.done) {
+    document.getElementById('friendBunny').setAttribute('transform', `translate(940 ${(570 - Math.abs(Math.sin(t * 5)) * 22).toFixed(1)})`);
+  }
+});
+
+document.getElementById('muteBtn').addEventListener('click', e => VG.toggleMute(e.currentTarget));
+document.getElementById('resetBtn').addEventListener('click', () => { VG.hideModal(); startStory(); });
+
+VG.showModal({
+  emoji: '🐑❤️🦸',
+  title: 'Story 05 · 说「不」的小斗篷',
+  body: '小绵羊很想交新朋友，但大灰狼总说「如果你是我最好的朋友，就把东西全给我」。看看小绵羊的绒毛爱心会怎样提醒你吧！',
+  actions: [{ label: '▶ 来到草地游乐场', cls: 'primary', onClick: startStory }]
+});
+</script>
+</body>
+</html>

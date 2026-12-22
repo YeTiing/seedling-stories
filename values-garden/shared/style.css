@@ -1,0 +1,184 @@
+:root {
+  --bg: #231914;
+  --paper: #fbf4e4;
+  --paper-deep: #f0e3c8;
+  --ink: #322014;
+  --muted: #6e523a;
+  --accent: #d85738;
+  --gold: #e6a82e;
+  --teal: #2b8a88;
+  --ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+html, body {
+  margin: 0; min-height: 100%; background: var(--bg); color: var(--ink);
+  font-family: var(--ui);
+}
+
+/* ---------- 3-Band Zero-Overlap Story Player Shell ---------- */
+body.story-body {
+  height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #3a291f, #1a120e);
+}
+
+.stage-wrap {
+  position: relative;
+  width: min(100vw, 1360px);
+  height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #2b1e16;
+  box-shadow: 0 24px 80px rgba(0,0,0,.68);
+}
+
+@media (min-width: 1100px) and (min-height: 760px) {
+  .stage-wrap {
+    height: min(96vh, 900px);
+    border-radius: 16px;
+    border: 2px solid #593e2b;
+  }
+}
+
+/* Band 1: Compact Single-Line Top Toolbar (NEVER overlaps stage) */
+.top-nav {
+  flex: 0 0 auto;
+  z-index: 30;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 7px 12px;
+  background: linear-gradient(180deg, #3f2b1e, #2d1e15);
+  border-bottom: 2px solid #5c402c;
+}
+.top-nav .group { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+
+.pill-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  white-space: nowrap; flex-shrink: 0;
+  background: rgba(251, 244, 228, .94); color: var(--ink);
+  border: 2px solid #9b744d; border-radius: 999px;
+  padding: 5px 11px; font: 700 clamp(11px, 1.15vw, 14px)/1.1 var(--ui);
+  text-decoration: none; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(20, 10, 4, .28);
+  transition: transform .12s, background .12s;
+}
+.pill-btn:hover { transform: translateY(-1px); background: #fff9ec; }
+.pill-btn:active { transform: scale(.96); }
+.pill-btn.active { background: #ffe49c; border-color: #c27816; }
+
+.hud-status {
+  display: flex; align-items: center; gap: 8px;
+  white-space: nowrap; overflow-x: auto; scrollbar-width: none;
+  background: rgba(251, 244, 228, .95); color: var(--ink);
+  border: 2px solid #9b744d; border-radius: 999px;
+  padding: 4px 12px; font: 800 clamp(11.5px, 1.2vw, 14.5px)/1.15 var(--ui);
+  box-shadow: 0 3px 10px rgba(20, 10, 4, .25);
+}
+.hud-status::-webkit-scrollbar { display: none; }
+
+/* Band 2: 100% Unobstructed Paper-Cut Illustration Canvas */
+#stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #241913;
+}
+
+/* Band 3: Compact Wooden Storybook Tray BELOW the Stage (0% overlap!) */
+.story-dock {
+  flex: 0 0 auto;
+  z-index: 25;
+  background: linear-gradient(180deg, #f5e9d2, #ead8b7);
+  border-top: 3px solid #9b744d;
+  padding: 8px 14px 10px;
+  display: flex; flex-direction: column; gap: 7px;
+}
+
+.speech-card {
+  background: #fffaf0;
+  border: 2px solid #b58d63; border-radius: 12px;
+  padding: 7px 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.speaker-tag {
+  flex: 0 0 auto; white-space: nowrap;
+  padding: 3px 10px; border-radius: 999px;
+  font: 800 clamp(11px, 1.1vw, 13.5px)/1.2 var(--ui);
+  color: #fffaf0; background: var(--accent);
+}
+.speech-text {
+  flex: 1; font: 700 clamp(12.5px, 1.3vw, 16px)/1.35 var(--ui);
+  color: var(--ink);
+}
+
+.choices-row {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+}
+.choices-row:empty { display: none; }
+
+.choice-btn {
+  background: #fffaf0; color: var(--ink);
+  border: 2px solid #9b6c40; border-radius: 12px;
+  padding: 6px 13px;
+  font: 800 clamp(12px, 1.18vw, 14.5px)/1.2 var(--ui);
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 3px 0 #8a5e36, 0 5px 10px rgba(26,14,6,.16);
+  transition: transform .1s, box-shadow .1s, background .12s;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.choice-btn:hover { background: #fff0cc; transform: translateY(-1px); box-shadow: 0 4px 0 #8a5e36, 0 7px 14px rgba(26,14,6,.22); }
+.choice-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a5e36; }
+.choice-btn.primary { background: #e86842; color: #fffaf0; border-color: #9e351a; box-shadow: 0 3px 0 #8c2c13, 0 5px 10px rgba(26,14,6,.2); }
+.choice-btn.primary:hover { background: #f27750; }
+.choice-btn.teal { background: #2b8a88; color: #fffaf0; border-color: #195e5c; box-shadow: 0 3px 0 #154f4d, 0 5px 10px rgba(26,14,6,.2); }
+.choice-btn.teal:hover { background: #369e9b; }
+.choice-btn.warn { background: #ff9a3d; color: #361904; border-color: #b55709; box-shadow: 0 3px 0 #9e4b06; }
+.choice-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+/* Intro & Ending Modal Overlay */
+.modal-mask {
+  position: absolute; inset: 0; z-index: 45;
+  background: rgba(28, 18, 12, .72); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.modal-mask.hidden { display: none; }
+.modal-card {
+  width: min(620px, 92%); background: var(--paper); color: var(--ink);
+  border: 4px solid #a87544; border-radius: 22px; padding: 20px 26px;
+  text-align: center; box-shadow: 0 22px 60px rgba(0,0,0,.55);
+  max-height: 92%; overflow-y: auto;
+}
+.modal-emoji { font-size: clamp(34px, 4vw, 48px); line-height: 1; margin-bottom: 6px; }
+.modal-card h1, .modal-card h2 {
+  margin: 0 0 8px; font-size: clamp(20px, 2.5vw, 30px); font-weight: 900; color: #b84225;
+}
+.modal-card p {
+  margin: 0 0 14px; font-size: clamp(13px, 1.35vw, 16px); line-height: 1.5; color: #543b27;
+}
+.modal-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+
+details.parent-note {
+  margin: 12px auto 6px; text-align: left;
+  background: #f3e8d2; border: 2px dashed #b9936a; border-radius: 12px; padding: 8px 12px;
+  font-size: clamp(12px, 1.15vw, 13.5px); color: #5e442f; line-height: 1.5;
+}
+details.parent-note summary { cursor: pointer; font-weight: 800; color: #8c5a2b; }
+
+/* Clickable SVG hotspots */
+.hotspot { cursor: pointer; transition: filter .15s; }
+.hotspot:hover { filter: drop-shadow(0 0 10px rgba(255, 226, 117, .95)); }
+
+/* Compact Floating Toast right under top toolbar */
+.pop-toast {
+  position: absolute; top: 54px; left: 50%; transform: translateX(-50%) scale(.94);
+  z-index: 35; pointer-events: none;
+  background: rgba(45, 27, 16, .9); color: #fff6d6;
+  border: 2px solid #f4c65d; border-radius: 999px;
+  padding: 5px 16px; font: 800 clamp(12px, 1.3vw, 16px)/1.2 var(--ui);
+  opacity: 0; transition: opacity .2s, transform .2s; white-space: nowrap;
+}
+.pop-toast.on { opacity: 1; transform: translateX(-50%) scale(1); }
