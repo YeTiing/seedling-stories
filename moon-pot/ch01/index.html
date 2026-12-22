@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>碎掉的月亮花盆 · 精装多层剪纸互动绘本</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../img/sets/sets.js"></script>
+<script src="../img/puppets/baked.js" onerror="0"></script>
+<script src="../lib/paper.js"></script>
+<script src="../lib/cast.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script src="audio/zh/mouths.js"></script>
+<script src="audio/zh/shots.js"></script>
+<script src="../lib/shared.js"></script>
+<script src="../lib/interactive.js"></script>
+<script src="scenes.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 1, title: '碎掉的月亮花盆 · 精装剪纸互动绘本', minutes: 2, language: 'zh', film: true, questionKeys: false };
+try { if (localStorage.getItem('captions') === null) setCaptions(true, false); } catch {}
+
+const BEATS = [
+  ['scene1',        '开场 · 阁楼花房闯祸了',   (m, D) => scene1(panel(0), D, m),        { lead: false, pre: PRE_S1, ask: () => askMoonPotChoice() }],
+  ['branch_glue',   '分支一 · 胶水粘不住',     (m, D) => branch_glue(panel(0), D, m),   { lead: false, pre: PRE_B,  ask: () => askBranchAftermath({ id: 'glue',   tag: '🪨 心里多了一块石头', title: '胶水遇水化开，花盆又裂开了！', desc: '偷粘的花盆撑不住外婆的浇水，泥水流得满桌都是。掩盖错误反而让事情变得更糟、心里更沉重……' }) }],
+  ['branch_closet', '分支二 · 藏进大衣柜',     (m, D) => branch_closet(panel(0), D, m), { lead: false, pre: PRE_B,  ask: () => askBranchAftermath({ id: 'closet', tag: '🪨 心里心跳扑通扑通', title: '衣柜门缝漏出泥土，藏得好累呀…', desc: '外婆一直在焦急地找月亮花盆，豆豆躲在旁边提心吊胆。原来守着一个谎言，比勇敢说出来累多了！' }) }],
+  ['branch_cat',    '分支三 · 委屈的小橘猫',   (m, D) => branch_cat(panel(0), D, m),    { lead: false, pre: PRE_B,  ask: () => askBranchAftermath({ id: 'cat',    tag: '🌧️ 外面下起了雨',     title: '小橘猫委屈地跳进了雨里…', desc: '米团明明一直在窗台睡觉，却被冤枉得垂下耳朵跑进了雨夜。豆豆看着空荡荡的窗台，心里难受极了！', honestLabel: '💛 立刻追上去，向小猫和外婆承认错误！' }) }],
+  ['branch_honest', '真结局 · 金缮星空花盆',   (m, D) => branch_honest(panel(0), D, m), { lead: false, pre: PRE_B,  ask: () => askStarryEnding() }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+music('audio/bgm/attic.mp3', undefined, .24);
+paperWarm(g => { hedgehogPuppet(g); grandmaPuppet(g); catPuppet(g); moonPotProp(g); redBallProp(g); closetMessProp(g); });
+boot();
+</script>
+</body>
+</html>
